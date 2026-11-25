@@ -11,6 +11,8 @@
   --cocoa: #7A3430;
   --butter: #FDDE86;
   --sky: #AFCFFD;
+  --skyd: #4F7FC7;
+  --butd: #C08F14;
   --line: rgba(83, 1, 0, 0.16);
   --soft: rgba(83, 1, 0, 0.06);
   --display: "Grandstander", "Figtree", system-ui, sans-serif;
@@ -190,10 +192,47 @@ svg .t-mono { font-family: var(--mono); }
 
 footer { padding-block: 2rem; color: var(--cocoa); font-size: 0.9rem; }
 
+/* Enlaces a issues */
+.iss { display: inline-block; font: 700 0.78rem var(--mono); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.45rem; text-decoration: none; white-space: nowrap; }
+.iss:hover { background: var(--sky); }
+
+/* Ramas */
+.branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.branch-card { background: var(--card); border: 2px solid var(--ink); border-radius: 20px; padding: 1rem 1.1rem; display: grid; gap: 0.35rem; align-content: start; }
+.branch-card b { font: 800 1.2rem var(--mono); display: inline-flex; align-items: center; gap: 0.5rem; }
+.branch-card b::before { content: ""; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--dot); }
+.branch-card.main { --dot: var(--ink); }
+.branch-card.dev { --dot: var(--cocoa); }
+.branch-card.feat { --dot: var(--skyd); }
+.branch-card p { font-size: 0.95rem; }
+.g-lane { fill: none; stroke-width: 6; stroke-linecap: round; }
+.g-main { stroke: var(--ink); }
+.g-dev { stroke: var(--cocoa); }
+.g-a { stroke: var(--skyd); }
+.g-b { stroke: var(--butd); }
+.g-commit { stroke: var(--ink); stroke-width: 3; }
+.g-label { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.g-pill rect { fill: var(--ink); }
+.g-pill text { fill: var(--butter); font: 700 13px var(--display); text-anchor: middle; dominant-baseline: central; }
+.g-pill.ok rect { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.g-pill.ok text { fill: var(--ink); }
+#git [data-s] { transition: opacity 350ms ease; }
+#git svg[data-active] [data-s]:not(.on) { opacity: 0.22; }
+#git .flow.on { stroke-dasharray: 12 8; animation: march 0.8s linear infinite; }
+.git-steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; counter-reset: paso; }
+.git-steps li { counter-increment: paso; background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 0.9rem 1rem; display: grid; gap: 0.45rem; align-content: start; cursor: pointer; transition: border-color 250ms ease, background 250ms ease; min-width: 0; }
+.git-steps li::before { content: "Paso " counter(paso); font: 700 0.78rem var(--display); color: var(--cocoa); letter-spacing: 0.04em; text-transform: uppercase; }
+.git-steps li[aria-current="step"] { border-color: var(--ink); background: var(--butter); }
+.git-steps b { font: 800 1.05rem/1.2 var(--display); }
+.git-steps code { display: block; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.8rem; line-height: 1.6; overflow-x: auto; white-space: nowrap; }
+.git-steps span { font-size: 0.92rem; }
+.git-steps span code { display: inline; background: var(--soft); color: var(--ink); padding: 0.05rem 0.3rem; border-radius: 6px; }
+
 @media (max-width: 900px) {
   .people { grid-template-columns: 1fr; }
   .tree-grid { grid-template-columns: 1fr; }
   .detail { grid-template-columns: 1fr; }
+  .branches { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wire.on, .link { animation: none; }
@@ -386,46 +425,42 @@ footer { padding-block: 2rem; color: var(--cocoa); font-size: 0.9rem; }
       <div class="section-head">
         <p class="eyebrow">Reparto del trabajo</p>
         <h2 id="t-rep">Qué hace cada uno</h2>
-        <p>Nosotros seguimos con el frontend. Las otras dos personas toman el backend y la base de datos con DevOps. Cada tarea lleva la fase en la que se hace.</p>
+        <p>Nosotros seguimos con el frontend. La Persona A conecta el frontend con la API y la Persona B prepara la base de datos y el despliegue. Cada tarea es una issue en GitHub: toca el número para abrirla.</p>
       </div>
       <div class="people">
         <article class="person us">
           <header><h3>Nosotros · Frontend</h3><p class="folder">frontend/</p></header>
           <ol>
-            <li><span class="ph">F1</span><b>Conectar el sitio a la API</b>: cambiar <code>src/lib/api/</code> de datos de ejemplo a llamadas reales, con estados de carga y error.</li>
-            <li><span class="ph">F1</span><b>Ingreso real</b> al panel y proteger <code>/admin</code> con la sesión (<code>src/proxy.ts</code>).</li>
-            <li><span class="ph">F2</span><b>Pantalla de seguimiento</b> con el código de la solicitud.</li>
-            <li><span class="ph">F2</span><b>Subida de fotos</b> en el formulario de animales.</li>
-            <li><span class="ph">F3</span><b>Pantallas nuevas</b>: publicar un animal, registro de organización, cola de revisión, organizaciones y usuarios.</li>
-            <li><span class="ph">F3</span><b>Panel por organización</b>: cada una ve solo lo suyo.</li>
-            <li><span class="ph">F4</span><b>Pulido final</b>: accesibilidad, pruebas en teléfonos reales y textos validados con el refugio.</li>
+            <li><span class="ph">F1</span><b>Revisar los Pull Requests de conexión</b> de la Persona A, porque tocan <code>frontend/</code>: <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/5">#5</a> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/6">#6</a> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/7">#7</a></li>
+            <li><span class="ph">F2</span><b>Pantalla de seguimiento</b> con el código de la solicitud. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/14">#14</a></li>
+            <li><span class="ph">F2</span><b>Subida de fotos</b> en el formulario de animales. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/15">#15</a></li>
+            <li><span class="ph">F3</span><b>Pantallas de publicación abierta</b>: publicar, registro de organización, revisión y panel por organización. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/19">#19</a></li>
+            <li><span class="ph">F4</span><b>Pulido final</b>: accesibilidad, pruebas en teléfonos reales y textos validados con el refugio. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/24">#24</a></li>
           </ol>
-          <p class="deliver"><b>Entrega:</b> el sitio y el panel funcionando con datos reales.</p>
+          <p class="deliver"><b>Entrega:</b> el sitio y el panel terminados y probados en dispositivos reales.</p>
         </article>
         <article class="person">
-          <header><h3>Persona A · Backend</h3><p class="folder">backend/</p></header>
+          <header><h3>Persona A · Backend</h3><p class="folder">backend/ · frontend/src/lib/api/</p></header>
           <ol>
-            <li><span class="ph">F1</span><b>Sesión para el navegador</b>: el ingreso deja una cookie segura y CORS acepta el sitio.</li>
-            <li><span class="ph">F1</span><b>Swagger al día</b> en <code>/docs</code>, para que el frontend sepa qué mandar.</li>
-            <li><span class="ph">F2</span><b>Módulo photos</b>: subir, validar tipo y tamaño, ordenar y borrar.</li>
-            <li><span class="ph">F2</span><b>Correo real</b> en notifications: al refugio, al adoptante y a quien publicó.</li>
-            <li><span class="ph">F2</span><b>Antispam</b> en los formularios públicos: campo trampa y límite por IP.</li>
-            <li><span class="ph">F3</span><b>Módulo organizations</b>: alta, verificación y permisos para que cada organización vea solo lo suyo.</li>
-            <li><span class="ph">F3</span><b>Módulo publications</b>: publicación con cédula y motivo, cola de revisión y aprobación.</li>
-            <li><span class="ph">F4</span><b>Pruebas end to end</b> del recorrido del adoptante, junto con la Persona B.</li>
+            <li><span class="ph">F1</span><b>Sesión y CORS</b>: el ingreso guarda el token en una cookie segura. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/3">#3</a></li>
+            <li><span class="ph">F1</span><b>Proteger /admin</b> con la sesión. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/4">#4</a></li>
+            <li><span class="ph">F1</span><b>Conectar</b> el álbum y la ficha <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/5">#5</a>, el cupón <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/6">#6</a> y el panel <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/7">#7</a>, siguiendo <code>docs/contrato-api.md</code>.</li>
+            <li><span class="ph">F1</span><b>Swagger al día</b> en <code>/docs</code>. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/8">#8</a></li>
+            <li><span class="ph">F2</span><b>Fotos</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/9">#9</a>, <b>correo real</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/11">#11</a> y <b>antispam</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/13">#13</a>.</li>
+            <li><span class="ph">F3</span><b>Organizaciones</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/17">#17</a> y <b>publicaciones</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/18">#18</a>.</li>
+            <li><span class="ph">F4</span><b>Pruebas end to end</b> con la Persona B. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/23">#23</a></li>
           </ol>
-          <p class="deliver"><b>Entrega:</b> todos los endpoints documentados y probados.</p>
+          <p class="deliver"><b>Entrega:</b> el sitio usando datos reales y todos los endpoints documentados y probados.</p>
         </article>
         <article class="person">
           <header><h3>Persona B · Base de datos y DevOps</h3><p class="folder">database/ · infra/ · .github/</p></header>
           <ol>
-            <li><span class="ph">F1</span><b>Entorno para el equipo</b>: base de datos con Docker, <code>.env</code>, migraciones y guía para levantar todo.</li>
-            <li><span class="ph">F1</span><b>Datos semilla reales</b> del refugio: la meta del acta son 30 perfiles.</li>
-            <li><span class="ph">F2</span><b>Fotos y correo</b>: elegir y configurar el almacenamiento y el servicio de correo, con sus credenciales.</li>
-            <li><span class="ph">F3</span><b>Esquema nuevo</b>: Organization, Publication, organizationId, roles y cédula cifrada, con su migración.</li>
-            <li><span class="ph">F4</span><b>Docker y nginx</b>: imágenes del backend y del frontend, proxy y HTTPS.</li>
-            <li><span class="ph">F4</span><b>CI en GitHub Actions</b>: lint, pruebas y build en cada PR.</li>
-            <li><span class="ph">F4</span><b>Staging y producción</b>, con dominio, respaldos automáticos y monitoreo con <code>/health</code>.</li>
+            <li><span class="ph">F1</span><b>Entorno con Docker</b> para todo el equipo. Es lo primero, porque los demás lo necesitan. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/1">#1</a></li>
+            <li><span class="ph">F1</span><b>Datos semilla reales</b> del refugio: la meta del acta son 30 perfiles. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/2">#2</a></li>
+            <li><span class="ph">F2</span><b>Almacenamiento de fotos</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/10">#10</a> y <b>servicio de correo</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/12">#12</a>.</li>
+            <li><span class="ph">F3</span><b>Esquema nuevo</b> con cédula cifrada y su migración. <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/16">#16</a></li>
+            <li><span class="ph">F4</span><b>Docker y nginx con HTTPS</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/20">#20</a> y <b>CI en GitHub Actions</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/21">#21</a>.</li>
+            <li><span class="ph">F4</span><b>Staging, producción, respaldos y monitoreo.</b> <a class="iss" href="https://github.com/Abel-miller/Web-Huellas-con-Hogar/issues/22">#22</a></li>
           </ol>
           <p class="deliver"><b>Entrega:</b> el sitio publicado con HTTPS y respaldos probados.</p>
         </article>
@@ -436,20 +471,51 @@ footer { padding-block: 2rem; color: var(--cocoa); font-size: 0.9rem; }
           <caption class="eyebrow" style="text-align:left;padding:1rem 1rem 0">Plan por fases: qué hace cada uno al mismo tiempo</caption>
           <thead><tr><th scope="col">Fase</th><th scope="col">Nosotros · Frontend</th><th scope="col">Persona A · Backend</th><th scope="col">Persona B · BD y DevOps</th></tr></thead>
           <tbody>
-            <tr><th scope="row">F1 · Conectar<small>El sitio de ejemplo pasa a ser real</small></th><td>Álbum, ficha, cupón y panel llaman a la API. Ingreso real.</td><td>Cookie de sesión, CORS y Swagger al día.</td><td>Entorno con Docker para todos y datos semilla reales.</td></tr>
-            <tr><th scope="row">F2 · Fotos y avisos<small>Cromos con foto y correos</small></th><td>Seguimiento con código y subida de fotos.</td><td>Módulo photos, correo real y antispam.</td><td>Almacenamiento de fotos y servicio de correo.</td></tr>
-            <tr><th scope="row">F3 · Publicación abierta<small>Solo si el Sponsor la aprueba</small></th><td>Publicar, registro de organización, revisión y panel por organización.</td><td>Módulos organizations y publications, con permisos.</td><td>Esquema nuevo con cédula cifrada y su migración.</td></tr>
-            <tr><th scope="row">F4 · Producción<small>Salir con el refugio</small></th><td>Pulido, accesibilidad y pruebas en teléfonos.</td><td>Pruebas end to end junto con la Persona B.</td><td>Docker, nginx, HTTPS, CI, staging, respaldos y monitoreo.</td></tr>
+            <tr><th scope="row">F1 · Conectar<small>El sitio de ejemplo pasa a ser real</small></th><td>Revisar los Pull Requests de conexión.</td><td>Sesión, proteger /admin, conectar álbum, cupón y panel, Swagger. (#3 a #8)</td><td>Entorno con Docker y datos semilla reales. (#1, #2)</td></tr>
+            <tr><th scope="row">F2 · Fotos y avisos<small>Cromos con foto y correos</small></th><td>Seguimiento con código y subida de fotos. (#14, #15)</td><td>Fotos, correo real y antispam. (#9, #11, #13)</td><td>Almacenamiento de fotos y servicio de correo. (#10, #12)</td></tr>
+            <tr><th scope="row">F3 · Publicación abierta<small>Solo si el Sponsor la aprueba</small></th><td>Pantallas de publicación abierta. (#19)</td><td>Organizaciones y publicaciones. (#17, #18)</td><td>Esquema nuevo con cédula cifrada. (#16)</td></tr>
+            <tr><th scope="row">F4 · Producción<small>Salir con el refugio</small></th><td>Pulido y pruebas en teléfonos. (#24)</td><td>Pruebas end to end. (#23)</td><td>Docker, HTTPS, CI, staging y respaldos. (#20 a #22)</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="rules">
         <div><b>La API primero</b>La Persona A publica cada endpoint en Swagger antes de terminarlo, para que el frontend avance en paralelo.</div>
-        <div><b>Rama por tarea</b>Nadie sube directo a <code>main</code>. Cada cambio entra por un Pull Request que revisa otra persona.</div>
+        <div><b>Rama por tarea</b>Nadie sube directo a <code>main</code> ni a <code>develop</code>. Cada cambio entra por un Pull Request que revisa otra persona.</div>
         <div><b>El esquema lo cambia una persona</b>Solo la Persona B toca <code>schema.prisma</code>. Los demás piden el cambio.</div>
         <div><b>Cambios de alcance por escrito</b>La publicación abierta necesita aprobación escrita del Sponsor antes de la fase 3.</div>
       </div>
+    </div>
+  </section>
+
+  <!-- 6. Ramas -->
+  <section class="band" aria-labelledby="t-git">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Cómo trabajamos con Git</p>
+        <h2 id="t-git">Las dos ramas y el camino de cada tarea</h2>
+        <p>El repositorio es <a href="https://github.com/Abel-miller/Web-Huellas-con-Hogar">Abel-miller/Web-Huellas-con-Hogar</a>. Tiene dos ramas fijas; cada tarea vive en su propia rama hasta que alguien la revisa.</p>
+      </div>
+      <div class="branches">
+        <div class="branch-card main"><b>main</b><p>La versión estable: la que se muestra al refugio y la que va a producción. Nadie sube directo; solo recibe <code>develop</code> cuando una fase está probada.</p></div>
+        <div class="branch-card dev"><b>develop</b><p>Donde se junta el trabajo de los tres mientras avanza una fase. Nadie sube directo; todo entra por Pull Request aprobado.</p></div>
+        <div class="branch-card feat"><b>feat/…</b><p>Una rama por issue, creada desde <code>develop</code>. Por ejemplo <code>feat/backend-conectar-album</code> para la #5. Se borra cuando se une.</p></div>
+      </div>
+      <div class="diagram" id="git"></div>
+      <div class="controls">
+        <button class="btn" type="button" id="g-prev" aria-label="Paso anterior">◀</button>
+        <button class="btn primary" type="button" id="g-play">⏸ Pausar</button>
+        <button class="btn" type="button" id="g-next" aria-label="Paso siguiente">▶</button>
+        <span class="counter" id="g-counter" aria-live="polite"></span>
+      </div>
+      <ol class="git-steps" id="git-steps">
+        <li data-step="1"><b>Crear la rama desde develop</b><code>git checkout develop<br>git pull<br>git checkout -b feat/backend-conectar-album</code></li>
+        <li data-step="2"><b>Trabajar y hacer commits</b><code>git add .<br>git commit -m "Conecta el álbum con GET /animals"</code></li>
+        <li data-step="3"><b>Subir la rama y abrir el Pull Request hacia develop</b><code>git push -u origin feat/backend-conectar-album</code><span>En GitHub: «Compare &amp; pull request», base <code>develop</code>, y en la descripción «Cierra #5».</span></li>
+        <li data-step="4"><b>Otra persona lo revisa</b><span>Lee los cambios, prueba en su computadora y aprueba o pide correcciones. Nadie aprueba su propio Pull Request.</span></li>
+        <li data-step="5"><b>Se une a develop</b><span>Con la aprobación, «Merge pull request». La issue se cierra sola y la rama se borra. Los demás hacen <code>git pull</code> en develop.</span></li>
+        <li data-step="6"><b>Al cerrar la fase, develop pasa a main</b><span>Cuando todas las issues de la fase están cerradas y probadas, un Pull Request de <code>develop</code> a <code>main</code>. Esa es la versión que ve el refugio.</span></li>
+      </ol>
     </div>
   </section>
 </main>
@@ -834,5 +900,59 @@ footer { padding-block: 2rem; color: var(--cocoa); font-size: 0.9rem; }
       requestAnimationFrame(loop);
     })(performance.now());
   }
+
+  /* ---------- Ramas: main, develop y dos ramas de tarea ---------- */
+  const gitEl = document.getElementById("git");
+  const commit = (x, y, cls, s, big) => `<circle class="g-commit" cx="${x}" cy="${y}" r="${big ? 13 : 10}" style="fill:var(${cls})"${s ? ` data-s="${s}"` : ""}/>`;
+  const pill = (x, y, w, text, s, ok) => `<g class="g-pill${ok ? " ok" : ""}" data-s="${s}"><rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y}">${text}</text></g>`;
+  let g = `<svg viewBox="0 0 1000 340" role="img" aria-label="La rama main recibe develop al final de la fase; develop recibe dos ramas de tarea por Pull Request">`;
+  g += `<text class="g-label" x="20" y="75" style="font-size:16px;font-weight:700">main</text><text class="g-label" x="20" y="170" style="font-size:16px;font-weight:700;fill:var(--cocoa)">develop</text>`;
+  g += `<path class="g-lane g-main" d="M 110 70 H 980"/>`;
+  g += `<path class="g-lane g-dev" d="M 150 70 C 190 70 190 165 230 165 H 980"/>`;
+  // rama A
+  g += `<path class="g-lane g-a flow" data-s="1" d="M 300 165 C 330 165 330 245 360 245 H 500"/>`;
+  g += `<path class="g-lane g-a flow" data-s="5" d="M 500 245 C 530 245 530 165 560 165"/>`;
+  g += `<text class="g-label" x="362" y="276" style="fill:var(--skyd)" data-s="1">feat/backend-conectar-album · #5</text>`;
+  // rama B
+  g += `<path class="g-lane g-b flow" data-s="1" d="M 330 165 C 360 165 360 300 390 300 H 700"/>`;
+  g += `<path class="g-lane g-b flow" data-s="5" d="M 700 300 C 730 300 730 165 760 165"/>`;
+  g += `<text class="g-label" x="392" y="328" style="fill:var(--butd)" data-s="1">feat/bd-entorno-docker · #1</text>`;
+  // develop → main
+  g += `<path class="g-lane g-main flow" data-s="6" d="M 860 165 C 880 165 880 70 900 70"/>`;
+  // commits
+  g += commit(150, 70, "--ink", "", true) + commit(300, 165, "--cocoa") + commit(330, 165, "--cocoa");
+  g += commit(410, 245, "--skyd", 2) + commit(460, 245, "--skyd", 2);
+  g += commit(470, 300, "--butd", 2) + commit(560, 300, "--butd", 2) + commit(640, 300, "--butd", 2);
+  g += commit(560, 165, "--cocoa", 5) + commit(760, 165, "--cocoa", 5) + commit(860, 165, "--cocoa", 6) + commit(900, 70, "--ink", 6, true);
+  g += pill(500, 205, 130, "Pull Request", 3) + pill(645, 205, 110, "✓ aprobado", 4, true);
+  g += pill(700, 262, 130, "Pull Request", 3) + pill(820, 262, 110, "✓ aprobado", 4, true);
+  g += pill(810, 110, 150, "Fin de F1", 6);
+  g += `<text class="g-label" x="150" y="45" text-anchor="middle">inicial</text><text class="g-label" x="900" y="45" text-anchor="middle" data-s="6">versión para el refugio</text>`;
+  g += `</svg>`;
+  gitEl.innerHTML = g;
+
+  const gSvg = gitEl.querySelector("svg");
+  const gSteps = [...document.querySelectorAll("#git-steps li")];
+  let gIdx = 0, gPlaying = !reduce, gTimer = null;
+  function gShow(i) {
+    gIdx = i;
+    gSvg.setAttribute("data-active", String(i + 1));
+    gSvg.querySelectorAll("[data-s]").forEach((el) => el.classList.toggle("on", el.dataset.s.split(" ").includes(String(i + 1))));
+    gSteps.forEach((li, k) => (k === i ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
+    document.getElementById("g-counter").textContent = `Paso ${i + 1} de ${gSteps.length}`;
+    clearTimeout(gTimer);
+    if (gPlaying) gTimer = setTimeout(() => gShow((gIdx + 1) % gSteps.length), 3000);
+  }
+  function gSetPlaying(v) {
+    gPlaying = v;
+    document.getElementById("g-play").textContent = v ? "⏸ Pausar" : "▶ Reproducir";
+    gShow(gIdx);
+  }
+  gSteps.forEach((li, k) => li.addEventListener("click", () => gShow(k)));
+  document.getElementById("g-prev").addEventListener("click", () => gShow((gIdx - 1 + gSteps.length) % gSteps.length));
+  document.getElementById("g-next").addEventListener("click", () => gShow((gIdx + 1) % gSteps.length));
+  document.getElementById("g-play").addEventListener("click", () => gSetPlaying(!gPlaying));
+  if (reduce) document.getElementById("g-play").textContent = "▶ Reproducir";
+  gShow(0);
 })();
 </script>
