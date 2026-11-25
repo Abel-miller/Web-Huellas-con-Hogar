@@ -1,0 +1,165 @@
+// Borrador inicial. Se valida con el refugio durante la fase de diseño.
+// Documentación: database/docs/modelo-datos.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
+
+enum Species {
+  DOG
+  CAT
+  OTHER
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum Size {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum AnimalStatus {
+  DRAFT
+  AVAILABLE
+  IN_PROCESS
+  ADOPTED
+  UNAVAILABLE
+}
+
+enum RequestStatus {
+  RECEIVED
+  IN_REVIEW
+  INTERVIEW
+  APPROVED
+  REJECTED
+  FORMALIZED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(STAFF)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  notes         RequestNote[]
+  statusChanges RequestStatusHistory[]
+
+  @@map("users")
+}
+
+model Animal {
+  id          String       @id @default(uuid())
+  name        String
+  species     Species
+  breed       String?
+  sex         Sex
+  ageMonths   Int
+  size        Size
+  temperament String[]
+  description String
+  vaccinated  Boolean      @default(false)
+  sterilized  Boolean      @default(false)
+  status      AnimalStatus @default(DRAFT)
+  intakeDate  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  photos   AnimalPhoto[]
+  requests AdoptionRequest[]
+
+  @@index([status, species])
+  @@map("animals")
+}
+
+model AnimalPhoto {
+  id       String @id @default(uuid())
+  animalId String
+  url      String
+  position Int    @default(0)
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId])
+  @@map("animal_photos")
+}
+
+model AdoptionRequest {
+  id                String        @id @default(uuid())
+  trackingCode      String        @unique
+  animalId          String
+  applicantName     String
+  phone             String
+  email             String
+  housingType       String
+  hasOtherPets      Boolean       @default(false)
+  petExperience     String?
+  message           String?
+  consentAcceptedAt DateTime
+  status            RequestStatus @default(RECEIVED)
+  createdAt         DateTime      @default(now())
+  firstResponseAt   DateTime?
+  updatedAt         DateTime      @updatedAt
+
+  animal  Animal                 @relation(fields: [animalId], references: [id])
+  notes   RequestNote[]
+  history RequestStatusHistory[]
+
+  @@index([status, createdAt])
+  @@map("adoption_requests")
+}
+
+model RequestNote {
+  id        String   @id @default(uuid())
+  requestId String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  request AdoptionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author  User            @relation(fields: [authorId], references: [id])
+
+  @@index([requestId])
+  @@map("request_notes")
+}
+
+model RequestStatusHistory {
+  id         String        @id @default(uuid())
+  requestId  String
+  fromStatus RequestStatus?
+  toStatus   RequestStatus
+  changedBy  String?
+  changedAt  DateTime      @default(now())
+
+  request AdoptionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User?           @relation(fields: [changedBy], references: [id])
+
+  @@index([requestId])
+  @@map("request_status_history")
+}
+
+model Faq {
+  id        String  @id @default(uuid())
+  question  String
+  answer    String
+  position  Int     @default(0)
+  published Boolean @default(true)
+
+  @@map("faqs")
+}

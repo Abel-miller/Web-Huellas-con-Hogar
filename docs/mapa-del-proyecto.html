@@ -1,0 +1,838 @@
+<title>Mapa de Huellas con Hogar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una página de álbum. Bandas de color a todo el ancho, contenido en una columna de 72rem. Un solo tema claro, como la marca. */
+:root {
+  --paper: #F5F2EC;
+  --card: #FFFFFF;
+  --ink: #530100;
+  --cocoa: #7A3430;
+  --butter: #FDDE86;
+  --sky: #AFCFFD;
+  --line: rgba(83, 1, 0, 0.16);
+  --soft: rgba(83, 1, 0, 0.06);
+  --display: "Grandstander", "Figtree", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+a { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { max-width: 72rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.band { padding-block: 3.5rem; }
+.band + .band { border-top: 2px solid var(--ink); }
+.band.sky { background: var(--sky); }
+.band.ink { background: var(--ink); color: var(--paper); }
+
+/* Portada */
+.hero { background: var(--ink); color: var(--paper); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 3rem; }
+.hero .wrap { display: grid; gap: 1.5rem; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 1.35rem; color: var(--butter); }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; max-width: 16ch; }
+.hero p.lead { font-size: 1.15rem; max-width: 60ch; color: rgba(245, 242, 236, 0.85); }
+.status { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.status div { border: 2px solid rgba(245, 242, 236, 0.25); border-radius: 18px; padding: 0.7rem 1rem; min-width: 0; flex: 1 1 14rem; }
+.status b { display: block; font-family: var(--display); font-size: 1.15rem; color: var(--butter); }
+.status span { font-size: 0.92rem; color: rgba(245, 242, 236, 0.8); }
+
+.eyebrow { font-family: var(--display); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cocoa); }
+.band.ink .eyebrow { color: var(--butter); }
+.section-head { display: grid; gap: 0.6rem; margin-bottom: 1.75rem; max-width: 62ch; }
+.section-head h2 { font-size: clamp(2rem, 4.5vw, 2.9rem); font-weight: 800; }
+.section-head p { font-size: 1.05rem; color: var(--cocoa); }
+.band.ink .section-head p { color: rgba(245, 242, 236, 0.82); }
+
+/* Diagramas */
+.diagram { background: var(--card); border: 2px solid var(--ink); border-radius: 26px; overflow-x: auto; box-shadow: 0 3px 6px rgba(83,1,0,.12), 0 18px 30px -14px rgba(83,1,0,.35); }
+.diagram svg { display: block; width: 100%; min-width: 720px; height: auto; }
+svg text { font-family: var(--body); fill: var(--ink); }
+svg .t-display { font-family: var(--display); font-weight: 700; }
+svg .t-mono { font-family: var(--mono); }
+.s-frame { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.s-ink { fill: var(--ink); }
+.s-cocoa { fill: var(--cocoa); }
+.s-sky { fill: var(--sky); }
+.s-butter { fill: var(--butter); }
+.s-paper { fill: var(--paper); }
+.s-line { fill: var(--line); }
+.s-out { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+.s-dash { fill: none; stroke: var(--cocoa); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.s-stroke { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.lane-label { font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; fill: var(--cocoa); }
+.box { fill: var(--card); stroke: var(--ink); stroke-width: 2; transition: fill 300ms var(--ease); }
+.box.on { fill: var(--butter); }
+.box.plan { stroke-dasharray: 7 5; }
+.halo { fill: var(--butter); opacity: 0; transition: opacity 250ms ease; }
+.screen { transition: transform 450ms var(--ease); }
+.screen.on { transform: translateY(-6px); }
+.screen.on .halo { opacity: 1; }
+.screen-label { font-family: var(--display); font-weight: 700; font-size: 14px; text-anchor: middle; }
+.wire { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 6; }
+.wire.on { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 9 7; animation: march 0.9s linear infinite; }
+.link { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 9 7; animation: march 1.2s linear infinite; }
+.link.plan { stroke: var(--cocoa); stroke-opacity: 0.55; stroke-dasharray: 3 7; }
+@keyframes march { to { stroke-dashoffset: -32; } }
+.chip-bg { fill: var(--ink); }
+.chip-tx { fill: var(--butter); font-family: var(--mono); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.packet { stroke: var(--ink); stroke-width: 2.5; }
+
+/* Pestañas de roles */
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.tab { font: 700 1rem var(--display); color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 999px; padding: 0.55rem 1.1rem; cursor: pointer; display: inline-flex; gap: 0.5rem; align-items: center; transition: background 200ms ease; }
+.tab:hover { background: var(--paper); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.tab small { font: 600 0.75rem var(--body); opacity: 0.75; }
+
+.role-intro { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; align-items: end; margin-bottom: 1rem; }
+.role-intro h3 { font-size: 1.8rem; font-weight: 800; }
+.role-intro p { color: var(--ink); max-width: 60ch; }
+.pill { display: inline-block; font: 700 0.78rem var(--display); border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.65rem; white-space: nowrap; }
+.pill.cuenta { background: var(--sky); }
+.pill.sin { background: var(--card); }
+.pill.prop { background: var(--butter); }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.1rem; }
+.btn { font: 700 0.95rem var(--display); color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
+.btn:hover { background: var(--sky); }
+.btn.primary { background: var(--butter); }
+.dots { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.dot { width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font: 800 0.95rem var(--display); color: var(--cocoa); cursor: pointer; font-variant-numeric: tabular-nums; }
+.dot.done { background: var(--butter); color: var(--ink); }
+.dot[aria-current="step"] { background: var(--ink); color: var(--butter); }
+.counter { font-weight: 600; color: var(--cocoa); font-variant-numeric: tabular-nums; }
+
+.detail { margin-top: 1rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.25rem 1.4rem; }
+.detail h4 { font: 800 1.45rem/1.1 var(--display); margin: 0 0 0.4rem; }
+.detail .call { margin-top: 0.85rem; display: grid; gap: 0.35rem; }
+.detail .call div { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+.detail .call dt { font: 700 0.8rem var(--display); color: var(--cocoa); min-width: 6.5rem; }
+.detail .call dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: start; }
+.st { font: 700 0.8rem var(--display); border-radius: 999px; padding: 0.2rem 0.7rem; border: 2px solid var(--ink); white-space: nowrap; }
+.st.hecha { background: var(--ink); color: var(--paper); }
+.st.falta { background: var(--card); color: var(--cocoa); border-style: dashed; }
+.st.nueva { background: var(--sky); color: var(--ink); }
+.decide { margin-top: 0.75rem; background: var(--butter); border: 2px solid var(--ink); border-radius: 16px; padding: 0.7rem 0.9rem; font-weight: 600; }
+.decide b { font-family: var(--display); }
+.after { margin-top: 0.75rem; padding: 0.7rem 0.9rem; border: 2px dashed var(--line); border-radius: 16px; color: var(--cocoa); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; font-size: 0.92rem; color: var(--cocoa); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legend i { display: inline-block; width: 2.2rem; height: 0; border-top: 3px dashed var(--ink); }
+.legend i.plan { border-top-style: dotted; border-color: var(--cocoa); opacity: 0.7; }
+.note { margin-top: 1rem; font-size: 0.95rem; color: var(--cocoa); max-width: 70ch; }
+
+/* Árbol de archivos */
+.tree-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.tree { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.2rem 1.25rem; font-family: var(--mono); font-size: 0.86rem; overflow-x: auto; }
+.tree ul { list-style: none; margin: 0; padding-left: 1.15rem; border-left: 2px dotted var(--line); }
+.tree > ul { padding-left: 0; border-left: 0; }
+.tree li { padding: 0.18rem 0; }
+.tree .row { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.tree .name { font-weight: 600; white-space: nowrap; }
+.tree .why { font-family: var(--body); font-size: 0.85rem; color: var(--cocoa); }
+.tag { font: 700 0.7rem var(--display); border: 2px solid var(--ink); border-radius: 999px; padding: 0 0.45rem; white-space: nowrap; line-height: 1.5; }
+.tag.ok { background: var(--ink); color: var(--paper); }
+.tag.half { background: var(--butter); }
+.tag.no { background: var(--card); border-style: dashed; color: var(--cocoa); }
+.tag.new { background: var(--sky); }
+.side { display: grid; gap: 1rem; }
+.panel { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.2rem 1.25rem; }
+.panel h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 0.6rem; }
+.panel ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+.keys { display: grid; gap: 0.45rem; font-size: 0.92rem; }
+.keys div { display: flex; gap: 0.6rem; align-items: center; }
+
+/* Decisiones */
+.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.dec { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 1.1rem 1.2rem; display: grid; gap: 0.5rem; align-content: start; }
+.dec h3 { font-size: 1.2rem; font-weight: 800; }
+.dec p { font-size: 0.95rem; }
+.dec .rec { background: var(--paper); border-radius: 12px; padding: 0.5rem 0.7rem; font-size: 0.92rem; }
+.dec .rec b { font-family: var(--display); }
+.dec .who { font: 700 0.8rem var(--display); color: var(--cocoa); }
+
+/* Reparto */
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.person { background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 24px; padding: 1.25rem; display: grid; gap: 0.8rem; align-content: start; }
+.person.us { background: var(--butter); }
+.person header { display: grid; gap: 0.25rem; }
+.person h3 { font-size: 1.5rem; font-weight: 800; }
+.person .folder { font-family: var(--mono); font-size: 0.82rem; color: var(--cocoa); }
+.person ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.55rem; }
+.person li { font-size: 0.95rem; }
+.person li b { font-weight: 700; }
+.ph { font: 700 0.7rem var(--display); border-radius: 999px; padding: 0 0.45rem; border: 2px solid var(--ink); margin-right: 0.3rem; white-space: nowrap; background: var(--paper); }
+.person .deliver { border-top: 2px dashed var(--line); padding-top: 0.7rem; font-size: 0.92rem; }
+.person .deliver b { font-family: var(--display); }
+
+.phases { margin-top: 2rem; overflow-x: auto; border: 2px solid var(--paper); border-radius: 22px; }
+.phases table { width: 100%; min-width: 760px; border-collapse: collapse; color: var(--paper); }
+.phases th, .phases td { text-align: left; vertical-align: top; padding: 0.85rem 1rem; border-bottom: 2px dashed rgba(245,242,236,.2); font-size: 0.93rem; }
+.phases thead th { font: 700 0.95rem var(--display); color: var(--butter); border-bottom: 2px solid rgba(245,242,236,.4); }
+.phases tbody th { font: 800 1.05rem var(--display); width: 13rem; }
+.phases tbody th small { display: block; font: 500 0.85rem var(--body); color: rgba(245,242,236,.75); margin-top: 0.2rem; }
+.phases tr:last-child th, .phases tr:last-child td { border-bottom: 0; }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+.rules div { border: 2px solid rgba(245,242,236,.25); border-radius: 18px; padding: 0.8rem 1rem; font-size: 0.93rem; color: rgba(245,242,236,.88); }
+.rules b { display: block; font-family: var(--display); color: var(--paper); font-size: 1rem; margin-bottom: 0.15rem; }
+
+footer { padding-block: 2rem; color: var(--cocoa); font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .people { grid-template-columns: 1fr; }
+  .tree-grid { grid-template-columns: 1fr; }
+  .detail { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire.on, .link { animation: none; }
+  .screen, .box { transition: none; }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="brand">Huellas con Hogar</p>
+    <h1>Cómo funciona la plataforma y quién hace qué</h1>
+    <p class="lead">Mapa del proyecto PAH-2026-01 del Refugio Animal Patitas Seguras, en Loja. Muestra los cuatro tipos de personas que usan la plataforma, qué pantallas ve cada una, qué llamadas viajan a la API y la base de datos, y cómo se reparte lo que falta.</p>
+    <div class="status" aria-label="Estado del proyecto">
+      <div><b>Frontend · ~80 %</b><span>Sitio público y panel diseñados. Hoy usan datos de ejemplo.</span></div>
+      <div><b>Backend · base lista</b><span>6 de 8 módulos funcionan y tienen 28 pruebas. Faltan fotos y correo.</span></div>
+      <div><b>Base de datos y DevOps · inicio</b><span>Esquema y primera migración listos. Faltan Docker, CI y despliegue.</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Vista general -->
+  <section class="band" aria-labelledby="t-general">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Vista general</p>
+        <h2 id="t-general">Cómo se conecta todo</h2>
+        <p>Cuatro tipos de personas entran por dos puertas: el sitio público y el panel. Ninguna habla con la base de datos; todo pasa por la API.</p>
+      </div>
+      <div class="diagram" id="overview"></div>
+      <div class="legend">
+        <span><i></i>Conexión que ya existe en el código</span>
+        <span><i class="plan"></i>Conexión nueva o pendiente</span>
+        <span><span class="tag ok">hecho</span><span class="tag half">a medias</span><span class="tag no">falta</span><span class="tag new">nuevo</span> estado de cada módulo de la API</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Por rol -->
+  <section class="band sky" aria-labelledby="t-roles">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Recorrido por rol</p>
+        <h2 id="t-roles">Qué pantallas ve cada persona y qué llamadas hace</h2>
+        <p style="color:var(--ink)">Elige un rol y mira el recorrido paso a paso. La bolita amarilla es la petición que sale de la pantalla y la azul es la respuesta que vuelve.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Roles" id="tabs"></div>
+      <div id="role-panel" role="tabpanel">
+        <div class="role-intro">
+          <div>
+            <h3 id="role-title"></h3>
+            <p id="role-text"></p>
+          </div>
+          <span id="role-pill" class="pill"></span>
+        </div>
+        <div class="diagram" id="flow"></div>
+        <div class="controls">
+          <button class="btn" type="button" id="prev" aria-label="Paso anterior">◀</button>
+          <button class="btn primary" type="button" id="play">⏸ Pausar</button>
+          <button class="btn" type="button" id="next" aria-label="Paso siguiente">▶</button>
+          <div class="dots" id="dots" aria-label="Pasos"></div>
+          <span class="counter" id="counter" aria-live="polite"></span>
+        </div>
+        <div class="detail" id="detail"></div>
+      </div>
+      <p class="note" style="color:var(--ink)">Hoy ninguna pantalla está conectada a la API: el sitio y el panel funcionan con datos de ejemplo. Cuando un paso dice «API hecha», el endpoint ya existe en <code>backend/</code> y solo falta que el frontend lo llame.</p>
+    </div>
+  </section>
+
+  <!-- 3. Arquitectura -->
+  <section class="band" aria-labelledby="t-arq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Arquitectura en archivos</p>
+        <h2 id="t-arq">Qué hay en el repositorio y qué falta</h2>
+        <p>La carpeta <code>Patitas-Seguras-Main/</code> tal como se ve en el editor, en el mismo orden, con el estado de cada parte. Lo marcado como «nuevo» es para la publicación abierta (personas y organizaciones).</p>
+      </div>
+      <div class="tree-grid">
+        <div class="tree" aria-label="Árbol de carpetas del proyecto">
+          <ul>
+            <li><div class="row"><span class="name">Patitas-Seguras-Main/</span><span class="why">la raíz del repositorio</span></div>
+              <ul>
+                <li><div class="row"><span class="name">.github/</span><span class="tag half">a medias</span><span class="why">Persona B</span></div>
+                  <ul>
+                    <li><div class="row"><span class="name">PULL_REQUEST_TEMPLATE.md</span><span class="tag ok">hecho</span></div></li>
+                    <li><div class="row"><span class="name">workflows/</span><span class="tag no">falta</span><span class="why">vacía: CI con lint, pruebas y build en cada PR</span></div></li>
+                  </ul>
+                </li>
+                <li><div class="row"><span class="name">backend/</span><span class="tag half">a medias</span><span class="why">NestJS 12 · Persona A</span></div>
+                  <ul>
+                    <li><div class="row"><span class="name">src/modules/auth · users</span><span class="tag ok">hecho</span><span class="why">ingreso con JWT, roles ADMIN y STAFF</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/animals · adoption-requests</span><span class="tag ok">hecho</span><span class="why">lista pública, panel, estados, notas, historial</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/reports · health</span><span class="tag ok">hecho</span><span class="why">indicadores del acta, salud del servidor</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/notifications</span><span class="tag half">a medias</span><span class="why">solo escribe en el log; falta el correo</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/photos</span><span class="tag no">falta</span><span class="why">solo hay un README</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/organizations</span><span class="tag new">nuevo</span><span class="why">alta, verificación, usuarios por organización</span></div></li>
+                    <li><div class="row"><span class="name">src/modules/publications</span><span class="tag new">nuevo</span><span class="why">publicación de personas y moderación</span></div></li>
+                    <li><div class="row"><span class="name">src/seed.ts</span><span class="tag ok">hecho</span><span class="why">primer administrador y datos de ejemplo</span></div></li>
+                    <li><div class="row"><span class="name">test/</span><span class="tag half">a medias</span><span class="why">28 pruebas unitarias; end to end mínimo</span></div></li>
+                  </ul>
+                </li>
+                <li><div class="row"><span class="name">database/</span><span class="tag half">a medias</span><span class="why">PostgreSQL 16 · Persona B</span></div>
+                  <ul>
+                    <li><div class="row"><span class="name">prisma/schema.prisma</span><span class="tag ok">hecho</span><span class="why">users, animals, photos, requests, notes, history, faqs</span></div></li>
+                    <li><div class="row"><span class="name">+ Organization, Publication</span><span class="tag new">nuevo</span><span class="why">organizationId en Animal y User, rol de organización, cédula cifrada</span></div></li>
+                    <li><div class="row"><span class="name">prisma/migrations/</span><span class="tag ok">hecho</span><span class="why">migración inicial</span></div></li>
+                    <li><div class="row"><span class="name">seeds/</span><span class="tag no">falta</span><span class="why">vacía: datos reales del refugio (meta: 30 perfiles)</span></div></li>
+                    <li><div class="row"><span class="name">scripts/</span><span class="tag no">falta</span><span class="why">vacía: respaldo y restauración</span></div></li>
+                    <li><div class="row"><span class="name">docs/modelo-datos.md</span><span class="tag ok">hecho</span></div></li>
+                  </ul>
+                </li>
+                <li><div class="row"><span class="name">docs/</span><span class="tag ok">hecho</span><span class="why">arquitectura, convenciones, reparto, paleta y este mapa</span></div></li>
+                <li><div class="row"><span class="name">frontend/</span><span class="tag half">a medias</span><span class="why">Next.js 16 · Tailwind 4 · nosotros</span></div>
+                  <ul>
+                    <li><div class="row"><span class="name">src/app/(publico)/</span><span class="tag ok">hecho</span><span class="why">inicio, álbum, ficha, cómo se adopta, contacto, cupón, confirmación, privacidad</span></div></li>
+                    <li><div class="row"><span class="name">src/app/(publico)/solicitud/seguimiento/</span><span class="tag no">falta</span><span class="why">consultar el estado con el código</span></div></li>
+                    <li><div class="row"><span class="name">src/app/(publico)/publicar/ · organizaciones/</span><span class="tag new">nuevo</span><span class="why">publicar un animal, alta de organización</span></div></li>
+                    <li><div class="row"><span class="name">src/app/admin/</span><span class="tag ok">hecho</span><span class="why">ingreso, resumen, animales, solicitudes, reportes</span></div></li>
+                    <li><div class="row"><span class="name">src/app/admin/usuarios/ · configuracion/</span><span class="tag no">falta</span><span class="why">carpetas vacías</span></div></li>
+                    <li><div class="row"><span class="name">src/app/admin/publicaciones/ · organizaciones/</span><span class="tag new">nuevo</span><span class="why">cola de revisión, verificar organizaciones</span></div></li>
+                    <li><div class="row"><span class="name">src/components/</span><span class="tag ok">hecho</span><span class="why">cromos, pila, mascotas, formularios, panel</span></div></li>
+                    <li><div class="row"><span class="name">src/lib/api/</span><span class="tag half">a medias</span><span class="why">datos de ejemplo; falta llamar a la API real</span></div></li>
+                    <li><div class="row"><span class="name">src/proxy.ts</span><span class="tag no">falta</span><span class="why">proteger /admin con la sesión</span></div></li>
+                    <li><div class="row"><span class="name">public/images/</span><span class="tag half">a medias</span><span class="why">faltan las fotos reales de los animales</span></div></li>
+                    <li><div class="row"><span class="name">tests/e2e/</span><span class="tag no">falta</span><span class="why">pruebas del recorrido completo</span></div></li>
+                  </ul>
+                </li>
+                <li><div class="row"><span class="name">infra/</span><span class="tag no">falta</span><span class="why">Persona B</span></div>
+                  <ul>
+                    <li><div class="row"><span class="name">docker/</span><span class="tag no">falta</span><span class="why">vacía: Dockerfile del backend y del frontend</span></div></li>
+                    <li><div class="row"><span class="name">nginx/</span><span class="tag no">falta</span><span class="why">vacía: proxy inverso y HTTPS</span></div></li>
+                    <li><div class="row"><span class="name">README.md</span><span class="tag ok">hecho</span><span class="why">entornos y pendientes</span></div></li>
+                  </ul>
+                </li>
+                <li><div class="row"><span class="name">.editorconfig</span><span class="tag ok">hecho</span><span class="why">UTF-8 y saltos de línea LF</span></div></li>
+                <li><div class="row"><span class="name">.env.example</span><span class="tag ok">hecho</span><span class="why">variables de ejemplo; el .env real nunca se sube</span></div></li>
+                <li><div class="row"><span class="name">.gitignore</span><span class="tag ok">hecho</span></div></li>
+                <li><div class="row"><span class="name">docker-compose.yml</span><span class="tag half">a medias</span><span class="why">solo la base de datos; faltan backend y frontend</span></div></li>
+                <li><div class="row"><span class="name">README.md</span><span class="tag ok">hecho</span><span class="why">cómo levantar el proyecto</span></div></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="side">
+          <div class="panel">
+            <h3>Cómo leer las etiquetas</h3>
+            <div class="keys">
+              <div><span class="tag ok">hecho</span> Existe y funciona.</div>
+              <div><span class="tag half">a medias</span> Existe, pero falta una parte.</div>
+              <div><span class="tag no">falta</span> Estaba en el alcance y no se ha hecho.</div>
+              <div><span class="tag new">nuevo</span> Lo agrega la publicación abierta.</div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Lo más importante que falta</h3>
+            <ul>
+              <li><b>Conectar</b> el frontend a la API: es lo que convierte el sitio de ejemplo en uno real.</li>
+              <li><b>Fotos y correo</b>: sin ellos no hay cromos con foto ni avisos al refugio.</li>
+              <li><b>Publicación abierta</b>: personas y organizaciones. Espera las decisiones del refugio.</li>
+              <li><b>Salir a producción</b>: Docker, CI, HTTPS, dominio y respaldos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Decisiones -->
+  <section class="band sky" aria-labelledby="t-dec">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Antes de construir la publicación abierta</p>
+        <h2 id="t-dec">Decisiones que tiene que tomar el refugio</h2>
+        <p style="color:var(--ink)">Cambian el esquema de la base de datos y las pantallas, así que conviene cerrarlas antes de la fase 3. Cada una trae una propuesta para discutir.</p>
+      </div>
+      <div class="decisions">
+        <article class="dec"><h3>¿Revisión antes o después de publicar?</h3><p>Una persona sube un animal: ¿aparece al instante o espera a que el refugio lo apruebe?</p><p class="rec"><b>Propuesta:</b> antes, para las personas; sin revisión, para las organizaciones verificadas.</p><p class="who">Decide el refugio con el PM</p></article>
+        <article class="dec"><h3>¿Cómo llegan las solicitudes a quien publicó?</h3><p>Una familia pide adoptar un animal que publicó una persona.</p><p class="rec"><b>Propuesta:</b> llegan al refugio, que coordina con la persona. Alternativa: un enlace privado por correo para la persona.</p><p class="who">Decide el refugio</p></article>
+        <article class="dec"><h3>¿Quién puede publicar?</h3><p>Cualquier persona de Loja, solo organizaciones o ambas.</p><p class="rec"><b>Propuesta:</b> ambas, con requisitos distintos.</p><p class="who">Decide el refugio con el Sponsor</p></article>
+        <article class="dec"><h3>¿Primera versión o segunda fase?</h3><p>La publicación abierta es un cambio de alcance del acta.</p><p class="rec"><b>Propuesta:</b> segunda fase. Primero salir a producción con lo del acta.</p><p class="who">Requiere aprobación escrita del Sponsor</p></article>
+        <article class="dec"><h3>¿Pedir cédula a quien da en adopción?</h3><p>Da seguridad al animal, pero es un dato personal sensible según la Ley Orgánica de Protección de Datos Personales.</p><p class="rec"><b>Propuesta:</b> sí, cifrada, con consentimiento y visible solo para el personal.</p><p class="who">Decide el refugio; revisar con asesoría legal</p></article>
+        <article class="dec"><h3>¿La familia ve el motivo de la entrega?</h3><p>El motivo ayuda al refugio a evaluar, pero puede exponer a la persona.</p><p class="rec"><b>Propuesta:</b> solo el personal lo ve; la ficha muestra una versión revisada.</p><p class="who">Decide el refugio</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Reparto -->
+  <section class="band ink" aria-labelledby="t-rep">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Reparto del trabajo</p>
+        <h2 id="t-rep">Qué hace cada uno</h2>
+        <p>Nosotros seguimos con el frontend. Las otras dos personas toman el backend y la base de datos con DevOps. Cada tarea lleva la fase en la que se hace.</p>
+      </div>
+      <div class="people">
+        <article class="person us">
+          <header><h3>Nosotros · Frontend</h3><p class="folder">frontend/</p></header>
+          <ol>
+            <li><span class="ph">F1</span><b>Conectar el sitio a la API</b>: cambiar <code>src/lib/api/</code> de datos de ejemplo a llamadas reales, con estados de carga y error.</li>
+            <li><span class="ph">F1</span><b>Ingreso real</b> al panel y proteger <code>/admin</code> con la sesión (<code>src/proxy.ts</code>).</li>
+            <li><span class="ph">F2</span><b>Pantalla de seguimiento</b> con el código de la solicitud.</li>
+            <li><span class="ph">F2</span><b>Subida de fotos</b> en el formulario de animales.</li>
+            <li><span class="ph">F3</span><b>Pantallas nuevas</b>: publicar un animal, registro de organización, cola de revisión, organizaciones y usuarios.</li>
+            <li><span class="ph">F3</span><b>Panel por organización</b>: cada una ve solo lo suyo.</li>
+            <li><span class="ph">F4</span><b>Pulido final</b>: accesibilidad, pruebas en teléfonos reales y textos validados con el refugio.</li>
+          </ol>
+          <p class="deliver"><b>Entrega:</b> el sitio y el panel funcionando con datos reales.</p>
+        </article>
+        <article class="person">
+          <header><h3>Persona A · Backend</h3><p class="folder">backend/</p></header>
+          <ol>
+            <li><span class="ph">F1</span><b>Sesión para el navegador</b>: el ingreso deja una cookie segura y CORS acepta el sitio.</li>
+            <li><span class="ph">F1</span><b>Swagger al día</b> en <code>/docs</code>, para que el frontend sepa qué mandar.</li>
+            <li><span class="ph">F2</span><b>Módulo photos</b>: subir, validar tipo y tamaño, ordenar y borrar.</li>
+            <li><span class="ph">F2</span><b>Correo real</b> en notifications: al refugio, al adoptante y a quien publicó.</li>
+            <li><span class="ph">F2</span><b>Antispam</b> en los formularios públicos: campo trampa y límite por IP.</li>
+            <li><span class="ph">F3</span><b>Módulo organizations</b>: alta, verificación y permisos para que cada organización vea solo lo suyo.</li>
+            <li><span class="ph">F3</span><b>Módulo publications</b>: publicación con cédula y motivo, cola de revisión y aprobación.</li>
+            <li><span class="ph">F4</span><b>Pruebas end to end</b> del recorrido del adoptante, junto con la Persona B.</li>
+          </ol>
+          <p class="deliver"><b>Entrega:</b> todos los endpoints documentados y probados.</p>
+        </article>
+        <article class="person">
+          <header><h3>Persona B · Base de datos y DevOps</h3><p class="folder">database/ · infra/ · .github/</p></header>
+          <ol>
+            <li><span class="ph">F1</span><b>Entorno para el equipo</b>: base de datos con Docker, <code>.env</code>, migraciones y guía para levantar todo.</li>
+            <li><span class="ph">F1</span><b>Datos semilla reales</b> del refugio: la meta del acta son 30 perfiles.</li>
+            <li><span class="ph">F2</span><b>Fotos y correo</b>: elegir y configurar el almacenamiento y el servicio de correo, con sus credenciales.</li>
+            <li><span class="ph">F3</span><b>Esquema nuevo</b>: Organization, Publication, organizationId, roles y cédula cifrada, con su migración.</li>
+            <li><span class="ph">F4</span><b>Docker y nginx</b>: imágenes del backend y del frontend, proxy y HTTPS.</li>
+            <li><span class="ph">F4</span><b>CI en GitHub Actions</b>: lint, pruebas y build en cada PR.</li>
+            <li><span class="ph">F4</span><b>Staging y producción</b>, con dominio, respaldos automáticos y monitoreo con <code>/health</code>.</li>
+          </ol>
+          <p class="deliver"><b>Entrega:</b> el sitio publicado con HTTPS y respaldos probados.</p>
+        </article>
+      </div>
+
+      <div class="phases">
+        <table>
+          <caption class="eyebrow" style="text-align:left;padding:1rem 1rem 0">Plan por fases: qué hace cada uno al mismo tiempo</caption>
+          <thead><tr><th scope="col">Fase</th><th scope="col">Nosotros · Frontend</th><th scope="col">Persona A · Backend</th><th scope="col">Persona B · BD y DevOps</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">F1 · Conectar<small>El sitio de ejemplo pasa a ser real</small></th><td>Álbum, ficha, cupón y panel llaman a la API. Ingreso real.</td><td>Cookie de sesión, CORS y Swagger al día.</td><td>Entorno con Docker para todos y datos semilla reales.</td></tr>
+            <tr><th scope="row">F2 · Fotos y avisos<small>Cromos con foto y correos</small></th><td>Seguimiento con código y subida de fotos.</td><td>Módulo photos, correo real y antispam.</td><td>Almacenamiento de fotos y servicio de correo.</td></tr>
+            <tr><th scope="row">F3 · Publicación abierta<small>Solo si el Sponsor la aprueba</small></th><td>Publicar, registro de organización, revisión y panel por organización.</td><td>Módulos organizations y publications, con permisos.</td><td>Esquema nuevo con cédula cifrada y su migración.</td></tr>
+            <tr><th scope="row">F4 · Producción<small>Salir con el refugio</small></th><td>Pulido, accesibilidad y pruebas en teléfonos.</td><td>Pruebas end to end junto con la Persona B.</td><td>Docker, nginx, HTTPS, CI, staging, respaldos y monitoreo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rules">
+        <div><b>La API primero</b>La Persona A publica cada endpoint en Swagger antes de terminarlo, para que el frontend avance en paralelo.</div>
+        <div><b>Rama por tarea</b>Nadie sube directo a <code>main</code>. Cada cambio entra por un Pull Request que revisa otra persona.</div>
+        <div><b>El esquema lo cambia una persona</b>Solo la Persona B toca <code>schema.prisma</code>. Los demás piden el cambio.</div>
+        <div><b>Cambios de alcance por escrito</b>La publicación abierta necesita aprobación escrita del Sponsor antes de la fase 3.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Huellas con Hogar · PAH-2026-01 · Refugio Animal Patitas Seguras, Loja. Mapa armado a partir del código del repositorio.</div></footer>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Mini pantallas (coordenadas locales 118 × 200) ---------- */
+  function phone(kind) {
+    const w = 118, h = 200;
+    let s = `<rect class="halo" x="-7" y="-7" width="${w + 14}" height="${h + 14}" rx="22"/>`;
+    s += `<rect class="s-frame" x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16"/>`;
+    s += `<rect class="s-ink" x="12" y="11" width="38" height="6" rx="3"/><circle class="s-butter" cx="100" cy="14" r="5" stroke="#530100" stroke-width="1.5"/>`;
+    const btn = (y, cls = "s-butter") => `<rect class="${cls}" x="12" y="${y}" width="94" height="18" rx="9" stroke="#530100" stroke-width="1.6"/>`;
+    const bar = (x, y, wd, cls = "s-line", hh = 5) => `<rect class="${cls}" x="${x}" y="${y}" width="${wd}" height="${hh}" rx="${hh / 2}"/>`;
+    const field = (y) => bar(12, y, 34, "s-ink", 4) + `<rect class="s-out" x="12" y="${y + 7}" width="94" height="14" rx="7"/>`;
+    switch (kind) {
+      case "album":
+        [[12, 30], [63, 30], [12, 94], [63, 94]].forEach(([x, y], i) => {
+          s += `<rect class="s-out" x="${x}" y="${y}" width="43" height="58" rx="7"/><rect class="s-sky" x="${x + 4}" y="${y + 4}" width="35" height="30" rx="4"/>` + bar(x + 5, y + 40, 24, "s-ink", 4) + bar(x + 5, y + 48, 30);
+          s += `<rect class="s-butter" x="${x + 6}" y="${y + 7}" width="14" height="7" rx="3.5" stroke="#530100" stroke-width="1"/>`;
+        });
+        s += btn(166); break;
+      case "ficha":
+        s += `<rect class="s-sky" x="12" y="28" width="94" height="66" rx="9"/><circle class="s-cocoa" cx="59" cy="62" r="16"/><circle class="s-paper" cx="53" cy="58" r="3"/><circle class="s-paper" cx="65" cy="58" r="3"/>`;
+        s += bar(12, 102, 56, "s-ink", 9) + bar(12, 118, 94) + bar(12, 128, 78);
+        s += `<rect class="s-sky" x="12" y="140" width="34" height="11" rx="5.5" stroke="#530100" stroke-width="1.2"/><rect class="s-sky" x="50" y="140" width="40" height="11" rx="5.5" stroke="#530100" stroke-width="1.2"/>`;
+        s += btn(166); break;
+      case "form":
+        [30, 62, 94, 126].forEach((y) => (s += field(y)));
+        s += btn(166); break;
+      case "confirm":
+        s += `<circle class="s-sky" cx="59" cy="62" r="25" stroke="#530100" stroke-width="2"/><path class="s-stroke" d="M47 62l8 8 16-16"/>`;
+        s += bar(24, 98, 70, "s-ink", 7) + bar(30, 112, 58);
+        s += `<rect class="s-butter" x="22" y="126" width="74" height="22" rx="8" stroke="#530100" stroke-width="1.6" stroke-dasharray="4 3"/>` + bar(34, 134, 50, "s-ink", 6);
+        s += btn(166, "s-out"); break;
+      case "track":
+        s += `<rect class="s-line" x="22" y="40" width="4" height="116" rx="2"/>`;
+        [44, 80, 116, 152].forEach((y, i) => {
+          s += `<circle cx="24" cy="${y}" r="8" class="${i < 2 ? "s-ink" : "s-out"}"/>` + bar(40, y - 6, i < 2 ? 58 : 46, i < 2 ? "s-ink" : "s-line", 5) + bar(40, y + 3, 40);
+        });
+        break;
+      case "publish":
+        s += `<rect x="12" y="28" width="94" height="62" rx="9" class="s-dash"/><path class="s-stroke" d="M59 47v24M47 59h24"/>`;
+        s += field(98) + field(128) + btn(166); break;
+      case "id":
+        s += `<rect class="s-sky" x="12" y="28" width="94" height="58" rx="9" stroke="#530100" stroke-width="1.6"/><circle class="s-paper" cx="34" cy="57" r="12" stroke="#530100" stroke-width="1.6"/>` + bar(52, 46, 44, "s-ink", 5) + bar(52, 56, 38, "s-paper", 5) + bar(52, 66, 30, "s-paper", 5);
+        s += bar(12, 96, 40, "s-ink", 4) + `<rect class="s-out" x="12" y="104" width="94" height="44" rx="8"/>` + bar(18, 112, 70) + bar(18, 122, 60);
+        s += btn(166); break;
+      case "review":
+        s += `<circle class="s-butter" cx="59" cy="70" r="30" stroke="#530100" stroke-width="2"/><path class="s-stroke" d="M48 52h22M48 88h22M50 52c0 12 18 14 18 18s-18 6-18 18M68 52c0 12-18 14-18 18s18 6 18 18"/>`;
+        s += bar(22, 114, 74, "s-ink", 7) + bar(28, 128, 62) + bar(34, 138, 50);
+        s += `<rect class="s-butter" x="34" y="156" width="50" height="16" rx="8" stroke="#530100" stroke-width="1.4"/>`; break;
+      case "published":
+        s += `<g transform="rotate(-4 59 90)"><rect class="s-out" x="18" y="30" width="82" height="118" rx="10" stroke-width="2"/><rect class="s-sky" x="24" y="36" width="70" height="60" rx="6"/>` + bar(26, 104, 44, "s-ink", 8) + bar(26, 118, 62) + bar(26, 128, 50) + `<rect class="s-butter" x="27" y="40" width="20" height="9" rx="4.5" stroke="#530100" stroke-width="1.2"/></g>`;
+        s += `<g transform="rotate(-12 86 132)"><circle cx="86" cy="132" r="17" fill="none" stroke="#7A3430" stroke-width="2.2"/><circle cx="86" cy="132" r="12" fill="none" stroke="#7A3430" stroke-width="1"/></g>`;
+        s += btn(166); break;
+      case "mail":
+        s += `<rect class="s-sky" x="14" y="40" width="90" height="62" rx="8" stroke="#530100" stroke-width="2"/><path class="s-stroke" d="M16 44l43 32 43-32"/>`;
+        s += bar(14, 114, 80, "s-ink", 6) + bar(14, 126, 90) + bar(14, 136, 70);
+        s += btn(166); break;
+      case "orgform":
+        s += `<rect class="s-ink" x="38" y="30" width="42" height="48" rx="4"/>`;
+        [[44, 38], [62, 38], [44, 52], [62, 52]].forEach(([x, y]) => (s += `<rect class="s-butter" x="${x}" y="${y}" width="12" height="9" rx="1.5"/>`));
+        s += `<rect class="s-paper" x="53" y="66" width="12" height="12" rx="1.5"/>` + field(90) + field(120) + btn(166); break;
+      case "verify":
+        s += `<path class="s-sky" stroke="#530100" stroke-width="2" d="M59 28l30 11v22c0 22-14 34-30 40-16-6-30-18-30-40V39z"/><path class="s-stroke" d="M46 64l9 9 18-18"/>`;
+        s += bar(22, 114, 74, "s-ink", 7) + bar(28, 128, 62);
+        s += `<rect class="s-ink" x="12" y="156" width="45" height="18" rx="9"/><rect class="s-out" x="61" y="156" width="45" height="18" rx="9"/>`; break;
+      case "login":
+        s += `<path class="s-stroke" d="M50 54v-8a9 9 0 0 1 18 0v8"/><rect class="s-ink" x="42" y="54" width="34" height="26" rx="5"/><circle class="s-butter" cx="59" cy="66" r="4"/>`;
+        s += field(92) + field(122) + btn(166); break;
+      case "dashboard":
+        s += `<rect class="s-sky" x="12" y="28" width="94" height="26" rx="7"/>` + bar(18, 37, 40, "s-ink", 7);
+        [[12, 60], [63, 60], [12, 96], [63, 96]].forEach(([x, y], i) => {
+          s += `<rect class="s-out" x="${x}" y="${y}" width="43" height="30" rx="7"/>` + bar(x + 5, y + 6, 22) + bar(x + 5, y + 15, 12, "s-ink", 9);
+        });
+        [134, 150, 166].forEach((y) => (s += bar(12, y, 60, "s-ink", 5) + `<rect class="s-sky" x="80" y="${y - 2}" width="26" height="9" rx="4.5"/>`));
+        break;
+      case "inbox":
+        ["s-sky", "s-butter", "s-sky", "s-cocoa", "s-butter"].forEach((c, i) => {
+          const y = 30 + i * 28;
+          s += `<rect class="s-out" x="12" y="${y}" width="94" height="22" rx="7"/>` + bar(18, y + 6, 40, "s-ink", 4) + bar(18, y + 13, 30) + `<rect class="${c}" x="72" y="${y + 6}" width="28" height="10" rx="5" stroke="#530100" stroke-width="1"/>`;
+        });
+        break;
+      case "queue":
+        [30, 98].forEach((y) => {
+          s += `<rect class="s-out" x="12" y="${y}" width="94" height="60" rx="9"/><rect class="s-sky" x="18" y="${y + 6}" width="28" height="28" rx="5"/>` + bar(52, y + 9, 46, "s-ink", 5) + bar(52, y + 19, 40) + bar(52, y + 27, 30);
+          s += `<rect class="s-ink" x="18" y="${y + 40}" width="38" height="13" rx="6.5"/><rect class="s-out" x="62" y="${y + 40}" width="38" height="13" rx="6.5"/>`;
+        });
+        s += bar(12, 170, 60, "s-line"); break;
+      case "orgs":
+        ["s-ink", "s-butter", "s-ink", "s-butter"].forEach((c, i) => {
+          const y = 30 + i * 34;
+          s += `<rect class="s-out" x="12" y="${y}" width="94" height="28" rx="8"/><rect class="s-cocoa" x="18" y="${y + 6}" width="14" height="16" rx="2"/>` + bar(38, y + 8, 30, "s-ink", 4) + bar(38, y + 16, 22) + `<rect class="${c}" x="76" y="${y + 9}" width="24" height="10" rx="5" stroke="#530100" stroke-width="1"/>`;
+        });
+        s += btn(170, "s-out"); break;
+      case "reports":
+        s += bar(12, 30, 50, "s-ink", 18);
+        [[94, "s-sky"], [40, "s-butter"], [40, "s-cocoa"], [8, "s-line"], [40, "s-ink"]].forEach(([wd, c], i) => {
+          const y = 62 + i * 22;
+          s += `<rect class="s-paper" x="12" y="${y}" width="94" height="12" rx="6" stroke="#530100" stroke-width="1.2"/><rect class="${c}" x="12" y="${y}" width="${wd}" height="12" rx="6"/>`;
+        });
+        break;
+    }
+    return s;
+  }
+
+  /* ---------- Roles ---------- */
+  const ROLES = [
+    {
+      key: "adoptante", tab: "Quien quiere adoptar", sub: "sin cuenta",
+      title: "La familia que quiere adoptar",
+      text: "No crea cuenta. Hojea el álbum, elige un cromo y deja su cupón. Una persona del refugio o de la organización la llama.",
+      pill: ["sin", "Sin cuenta"],
+      screens: [["album", "El álbum"], ["ficha", "Ficha"], ["form", "Cupón"], ["confirm", "Confirmación"], ["track", "Seguimiento"]],
+      steps: [
+        { s: 0, title: "Hojea el álbum", text: "Ve los cromos publicados, con filtros por perro o gato. Puede hojearlos uno por uno o verlos todos en la lámina.", call: "GET /api/animals", resp: "Lista de animales publicados con sus fotos", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"]] },
+        { s: 1, title: "Abre la ficha de un animal", text: "Lee su historia, su carácter y su salud básica antes de decidir.", call: "GET /api/animals/:id", resp: "El animal con todos sus datos", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"]] },
+        { s: 2, title: "Envía su cupón de solicitud", text: "Nombre, teléfono, vivienda, otras mascotas y consentimiento de privacidad. Se guarda la solicitud con su historial y se avisa por correo a quien publicó el animal.", call: "POST /api/adoption-requests", resp: "201 · código de seguimiento, por ejemplo HCH-4821", to: ["db", "mail"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"], ["falta", "Correo falta"]] },
+        { s: 3, title: "Recibe su código", text: "La pantalla de confirmación muestra el código que devolvió la API. No hay una llamada nueva: es la respuesta del paso anterior.", call: "Sin llamada nueva", resp: "Usa el código del paso 3", to: [], chips: [["hecha", "Pantalla hecha"]] },
+        { s: 4, title: "Consulta cómo va su solicitud", text: "Escribe su código y ve en qué estado está: recibida, en revisión, entrevista, aprobada o formalizada. No ve notas internas ni datos de otras personas.", call: "GET /api/adoption-requests/track/:code", resp: "Estado actual y fechas, sin datos privados", to: ["db"], chips: [["falta", "Pantalla falta"], ["hecha", "API hecha"]], after: "Después: una persona del refugio llama, agenda la visita y registra la adopción en el panel." },
+      ],
+    },
+    {
+      key: "persona", tab: "Quien da en adopción", sub: "propuesta",
+      title: "La persona que da un animal en adopción",
+      text: "Tampoco crea cuenta. Llena un formulario con los datos del animal y los suyos. El refugio revisa la publicación antes de que aparezca en el álbum.",
+      pill: ["prop", "Propuesta · por decidir"],
+      screens: [["publish", "Publicar"], ["id", "Identidad"], ["review", "En revisión"], ["published", "Cromo publicado"], ["mail", "Aviso"]],
+      steps: [
+        { s: 0, title: "Sube las fotos y los datos del animal", text: "Nombre, especie, edad, tamaño, carácter, salud y fotos. Las fotos se guardan en el almacenamiento y la publicación guarda sus direcciones.", call: "POST /api/photos", resp: "Direcciones de las fotos subidas", to: ["files"], chips: [["nueva", "Pantalla nueva"], ["falta", "API falta"]] },
+        { s: 1, title: "Se identifica y cuenta el motivo", text: "Cédula, teléfono, correo y el motivo por el que lo da en adopción, con su consentimiento. La cédula se guarda cifrada y solo la ve el personal.", call: "POST /api/publications", resp: "201 · código de la publicación, en estado pendiente", to: ["db", "mail"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]], decide: "¿Se pide la cédula? ¿La familia ve el motivo?" },
+        { s: 2, title: "Espera la revisión", text: "Con su código puede ver si la publicación sigue pendiente, si se aprobó o si el refugio necesita corregir algo.", call: "GET /api/publications/track/:code", resp: "Estado de la publicación", to: ["db"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]], decide: "¿Revisión antes o después de publicar?" },
+        { s: 3, title: "El refugio aprueba y aparece en el álbum", text: "Una persona del refugio la revisa en el panel. Al aprobarla se crea el animal como disponible y su cromo aparece en el álbum, marcado como publicado por una persona.", call: "PATCH /api/admin/publications/:id", resp: "El animal queda disponible", to: ["db", "mail"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]] },
+        { s: 4, title: "Le llegan las familias interesadas", text: "Una familia envía su cupón como en cualquier otro animal. La propuesta es que la solicitud llegue al refugio y el refugio coordine con la persona.", call: "POST /api/adoption-requests", resp: "Solicitud guardada y aviso por correo", to: ["db", "mail"], chips: [["hecha", "API hecha"], ["falta", "Correo falta"]], decide: "¿Las solicitudes van al refugio o a la persona por un enlace privado?" },
+      ],
+    },
+    {
+      key: "organizacion", tab: "Organización", sub: "cuenta verificada",
+      title: "Una organización de adopción",
+      text: "Pide su alta, el refugio la verifica y recibe una cuenta del panel. Publica sus animales y responde sus propias solicitudes; nunca ve las de otras organizaciones.",
+      pill: ["cuenta", "Cuenta del panel"],
+      screens: [["orgform", "Registro"], ["verify", "Verificación"], ["login", "Ingreso"], ["dashboard", "Su panel"], ["inbox", "Sus solicitudes"]],
+      steps: [
+        { s: 0, title: "Pide su alta", text: "Nombre de la organización, RUC, persona responsable, contacto y un documento que la respalde.", call: "POST /api/organizations", resp: "201 · alta pendiente de verificación", to: ["db", "mail"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]] },
+        { s: 1, title: "El refugio la verifica", text: "El refugio revisa los datos y la aprueba. Se crea su usuario con rol de organización y le llega el acceso por correo.", call: "PATCH /api/admin/organizations/:id/verify", resp: "Organización verificada y usuario creado", to: ["db", "mail"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]], decide: "¿Qué requisitos debe cumplir una organización?" },
+        { s: 2, title: "Entra al panel", text: "Usa el mismo ingreso del panel. Su sesión lleva el identificador de su organización, y con eso la API filtra todo lo que ve.", call: "POST /api/auth/login", resp: "Sesión con su rol y su organización", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"], ["falta", "Rol de organización falta"]] },
+        { s: 3, title: "Publica y edita sus animales", text: "Como ya está verificada, publica directo, sin cola de revisión. Solo ve y edita sus propios animales.", call: "POST /api/animals", resp: "El animal creado, ligado a su organización", to: ["db", "files"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"], ["falta", "Filtro por organización falta"]] },
+        { s: 4, title: "Responde sus solicitudes", text: "Cambia estados, deja notas internas y ve el historial y sus reportes. Cada cambio de estado puede avisar al adoptante por correo.", call: "PATCH /api/adoption-requests/:id/status", resp: "Estado actualizado y registrado en el historial", to: ["db", "mail"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"], ["falta", "Filtro por organización falta"]] },
+      ],
+    },
+    {
+      key: "admin", tab: "Administración", sub: "el refugio",
+      title: "El Refugio Patitas Seguras como administrador",
+      text: "Es el dueño de la plataforma. Además de gestionar sus propios animales, revisa las publicaciones de personas, verifica organizaciones y mide los resultados.",
+      pill: ["cuenta", "Cuenta de administrador"],
+      screens: [["login", "Ingreso"], ["dashboard", "Resumen"], ["queue", "Revisión"], ["orgs", "Organizaciones"], ["reports", "Reportes"]],
+      steps: [
+        { s: 0, title: "Entra como administrador", text: "Ingreso con correo y contraseña. El rol de administrador permite ver todo y gestionar usuarios.", call: "POST /api/auth/login", resp: "Sesión de administrador", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"]] },
+        { s: 1, title: "Gestiona sus animales y solicitudes", text: "Lo mismo que hace hoy el panel: crear perfiles, responder solicitudes, notas internas y alertas de las que pasan de 3 días laborables.", call: "GET /api/adoption-requests", resp: "Todas las solicitudes, con las fuera de plazo marcadas", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"]] },
+        { s: 2, title: "Revisa publicaciones de personas", text: "Cola de publicaciones pendientes con fotos, datos y motivo. Aprueba, pide correcciones o rechaza, y la persona recibe el aviso por correo.", call: "GET /api/admin/publications?estado=pendiente", resp: "Publicaciones que esperan revisión", to: ["db", "mail"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]] },
+        { s: 3, title: "Verifica organizaciones", text: "Lista de organizaciones con su estado. Puede verificarlas, suspenderlas y ver cuántos animales y solicitudes tiene cada una.", call: "GET /api/admin/organizations", resp: "Organizaciones con su estado", to: ["db"], chips: [["nueva", "Pantalla nueva"], ["nueva", "API nueva"]] },
+        { s: 4, title: "Mide los resultados del acta", text: "Perfiles vigentes (meta: 30), solicitudes respondidas en 3 días laborables o menos (meta: 80 %) y adopciones formalizadas. También gestiona los usuarios del equipo.", call: "GET /api/reports/summary", resp: "Indicadores calculados por la API", to: ["db"], chips: [["hecha", "Pantalla hecha"], ["hecha", "API hecha"], ["falta", "Pantalla de usuarios falta"]] },
+      ],
+    },
+  ];
+
+  /* ---------- Diagrama por rol ---------- */
+  const W = 1080, GUT = 100, AREA = 960;
+  const API_Y = 300, API_H = 52, STORE_Y = 414, STORE_H = 58;
+  const STORES = {
+    db: { x: GUT, w: 540, label: "PostgreSQL · base de datos" },
+    files: { x: GUT + 560, w: 180, label: "Fotos" },
+    mail: { x: GUT + 760, w: 200, label: "Correo" },
+  };
+  const sx = (i, n) => GUT + (i + 0.5) * (AREA / n);
+  function storeX(key, x) {
+    const st = STORES[key];
+    if (key === "db") return Math.min(Math.max(x, st.x + 40), st.x + st.w - 40);
+    return st.x + st.w / 2;
+  }
+  function wirePath(x, key) {
+    const tx = storeX(key, x);
+    return `M ${x} 250 L ${x} ${API_Y + API_H} C ${x} ${API_Y + API_H + 34} ${tx} ${STORE_Y - 30} ${tx} ${STORE_Y}`;
+  }
+
+  const flowEl = document.getElementById("flow");
+  let role = ROLES[0], idx = 0, playing = !reduce, timer = null, raf = null;
+
+  function buildFlow() {
+    const n = role.screens.length;
+    let svg = `<svg viewBox="0 0 ${W} 500" role="img" aria-label="Pantallas de ${role.title} conectadas con la API y la base de datos">`;
+    svg += `<text class="lane-label" x="16" y="128">PANTALLAS</text><text class="lane-label" x="16" y="${API_Y + 31}">API</text><text class="lane-label" x="16" y="${STORE_Y + 34}">DATOS</text>`;
+    // cables de fondo
+    const seen = new Set();
+    role.steps.forEach((st) => st.to.forEach((k) => {
+      const x = sx(st.s, n), id = `${st.s}-${k}`;
+      if (seen.has(id)) return; seen.add(id);
+      svg += `<path class="wire" data-id="${id}" d="${wirePath(x, k)}"/>`;
+    }));
+    // API
+    svg += `<rect class="box" x="${GUT}" y="${API_Y}" width="${AREA}" height="${API_H}" rx="18"/>`;
+    svg += `<g id="chip" opacity="0"><rect class="chip-bg" rx="14" height="30"/><text class="chip-tx"></text></g>`;
+    // almacenes
+    Object.entries(STORES).forEach(([k, st]) => {
+      const plan = k !== "db" ? " plan" : "";
+      svg += `<rect class="box${plan}" data-store="${k}" x="${st.x}" y="${STORE_Y}" width="${st.w}" height="${STORE_H}" rx="16"/>`;
+      svg += `<text class="t-display" x="${st.x + st.w / 2}" y="${STORE_Y + 35}" text-anchor="middle" font-size="16">${st.label}</text>`;
+    });
+    // pantallas
+    role.screens.forEach(([kind, label], i) => {
+      const x = sx(i, n) - 59;
+      svg += `<g class="screen" data-screen="${i}"><g transform="translate(${x} 18)">${phone(kind)}</g><text class="screen-label" x="${x + 59}" y="244">${label}</text></g>`;
+    });
+    svg += `<g id="packets"></g></svg>`;
+    flowEl.innerHTML = svg;
+  }
+
+  function setChip(text, x) {
+    const g = flowEl.querySelector("#chip");
+    const t = g.querySelector("text"), r = g.querySelector("rect");
+    t.textContent = text;
+    const w = Math.max(120, text.length * 8 + 28);
+    const cx = Math.min(Math.max(x, GUT + w / 2 + 8), GUT + AREA - w / 2 - 8);
+    r.setAttribute("x", cx - w / 2); r.setAttribute("width", w); r.setAttribute("y", API_Y + 11);
+    t.setAttribute("x", cx); t.setAttribute("y", API_Y + 26);
+    g.setAttribute("opacity", "1");
+  }
+
+  function renderStep() {
+    const st = role.steps[idx], n = role.screens.length, x = sx(st.s, n);
+    flowEl.querySelectorAll(".screen").forEach((g) => g.classList.toggle("on", +g.dataset.screen === st.s));
+    flowEl.querySelectorAll(".wire").forEach((p) => {
+      const [s, k] = p.dataset.id.split("-");
+      p.classList.toggle("on", +s === st.s && st.to.includes(k));
+    });
+    flowEl.querySelectorAll("[data-store]").forEach((b) => b.classList.remove("on"));
+    if (st.to.length) setChip(st.call, x); else flowEl.querySelector("#chip").setAttribute("opacity", "0");
+
+    // detalle
+    const d = document.getElementById("detail");
+    d.innerHTML = `<div><p class="eyebrow">Paso ${idx + 1} de ${role.steps.length}</p><h4>${st.title}</h4><p>${st.text}</p>
+      <dl class="call"><div><dt>Llamada</dt><dd><code>${st.call}</code></dd></div><div><dt>Respuesta</dt><dd>${st.resp}</dd></div></dl>
+      ${st.after ? `<p class="after">${st.after}</p>` : ""}</div>
+      <div><div class="chips">${st.chips.map(([c, l]) => `<span class="st ${c}">${l}</span>`).join("")}</div>
+      ${st.decide ? `<p class="decide"><b>Por decidir:</b> ${st.decide}</p>` : ""}</div>`;
+    document.getElementById("counter").textContent = `Paso ${idx + 1} de ${role.steps.length}`;
+    document.querySelectorAll(".dot").forEach((b, i) => {
+      b.classList.toggle("done", i < idx);
+      if (i === idx) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    animatePackets(st, x);
+  }
+
+  function animatePackets(st, x) {
+    cancelAnimationFrame(raf); clearTimeout(timer);
+    const layer = flowEl.querySelector("#packets");
+    layer.innerHTML = "";
+    const hold = st.to.length ? 3600 : 2400;
+    if (!st.to.length) { scheduleNext(hold); return; }
+    const items = st.to.map((k) => {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", wirePath(x, k));
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", "9"); c.setAttribute("class", "packet s-butter");
+      layer.appendChild(c);
+      return { k, p, c, len: p.getTotalLength() };
+    });
+    const place = (it, t) => { const pt = it.p.getPointAtLength(it.len * t); it.c.setAttribute("cx", pt.x); it.c.setAttribute("cy", pt.y); };
+    const lightStores = (on) => items.forEach((it) => flowEl.querySelector(`[data-store="${it.k}"]`).classList.toggle("on", on));
+    if (reduce) { items.forEach((it) => place(it, 1)); lightStores(true); return; }
+    const t0 = performance.now(), D = 2800;
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    function frame(now) {
+      const t = Math.min(1, (now - t0) / D);
+      items.forEach((it) => {
+        if (t < 0.45) { place(it, ease(t / 0.45)); it.c.setAttribute("class", "packet s-butter"); }
+        else if (t < 0.58) { place(it, 1); }
+        else { place(it, 1 - ease((t - 0.58) / 0.42)); it.c.setAttribute("class", "packet s-sky"); }
+      });
+      lightStores(t >= 0.42 && t < 0.75);
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else { items.forEach((it) => it.c.remove()); scheduleNext(hold - D); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function scheduleNext(ms) {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(() => { idx = (idx + 1) % role.steps.length; renderStep(); }, Math.max(400, ms));
+  }
+
+  function setPlaying(v) {
+    playing = v;
+    document.getElementById("play").textContent = v ? "⏸ Pausar" : "▶ Reproducir";
+    if (v) renderStep(); else clearTimeout(timer);
+  }
+
+  function selectRole(k) {
+    role = ROLES.find((r) => r.key === k); idx = 0;
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.key === k)));
+    document.getElementById("role-title").textContent = role.title;
+    document.getElementById("role-text").textContent = role.text;
+    const pill = document.getElementById("role-pill");
+    pill.className = `pill ${role.pill[0]}`; pill.textContent = role.pill[1];
+    document.getElementById("dots").innerHTML = role.steps.map((s, i) => `<button type="button" class="dot" aria-label="Paso ${i + 1}: ${s.title}">${i + 1}</button>`).join("");
+    document.querySelectorAll(".dot").forEach((b, i) => b.addEventListener("click", () => { idx = i; renderStep(); }));
+    buildFlow(); renderStep();
+  }
+
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = ROLES.map((r) => `<button class="tab" type="button" role="tab" data-key="${r.key}" aria-selected="false">${r.tab} <small>${r.sub}</small></button>`).join("");
+  tabs.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => selectRole(t.dataset.key)));
+  document.getElementById("prev").addEventListener("click", () => { idx = (idx - 1 + role.steps.length) % role.steps.length; renderStep(); });
+  document.getElementById("next").addEventListener("click", () => { idx = (idx + 1) % role.steps.length; renderStep(); });
+  document.getElementById("play").addEventListener("click", () => setPlaying(!playing));
+  if (reduce) document.getElementById("play").textContent = "▶ Reproducir";
+  selectRole("adoptante");
+
+  /* ---------- Vista general ---------- */
+  const ov = document.getElementById("overview");
+  const actors = [
+    ["Quien quiere adoptar", "sin cuenta", 30],
+    ["Quien da en adopción", "sin cuenta · propuesta", 128],
+    ["Organización", "cuenta verificada · nueva", 226],
+    ["Refugio · administración", "cuenta de administrador", 324],
+  ];
+  const mods = [["auth", "ok"], ["users", "ok"], ["animals", "ok"], ["adoption-requests", "ok"], ["reports", "ok"], ["health", "ok"], ["notifications", "half"], ["photos", "no"], ["organizations", "new"], ["publications", "new"]];
+  const tagFill = { ok: "var(--ink)", half: "var(--butter)", no: "var(--card)", new: "var(--sky)" };
+  let o = `<svg viewBox="0 0 1080 430" role="img" aria-label="Cuatro tipos de personas entran por el sitio público o el panel; ambos llaman a la API, que guarda en PostgreSQL, sube fotos y envía correos">`;
+  const links = [
+    ["M 230 62 C 270 62 270 110 310 110", false], ["M 230 160 C 270 160 270 125 310 125", true],
+    ["M 230 258 C 270 258 270 300 310 300", true], ["M 230 356 C 270 356 270 316 310 316", false],
+    ["M 510 110 C 560 110 560 150 600 150", false], ["M 510 308 C 560 308 560 270 600 270", false],
+    ["M 800 110 C 840 110 840 105 870 105", false], ["M 800 230 C 840 230 840 250 870 250", true], ["M 800 330 C 840 330 840 360 870 360", true],
+  ];
+  links.forEach(([d, plan], i) => (o += `<path class="link${plan ? " plan" : ""}" id="ov-${i}" d="${d}"/>`));
+  actors.forEach(([t, s, y]) => {
+    o += `<rect class="box" x="20" y="${y}" width="210" height="66" rx="16"/><text class="t-display" x="38" y="${y + 29}" font-size="16">${t}</text><text x="38" y="${y + 50}" font-size="13" fill="var(--cocoa)">${s}</text>`;
+  });
+  o += `<rect class="box" x="310" y="34" width="200" height="160" rx="18" style="fill:var(--sky)"/><text class="t-display" x="330" y="66" font-size="18">Sitio público</text>`;
+  ["Álbum y ficha", "Cupón y confirmación", "Seguimiento · falta", "Publicar · nuevo"].forEach((l, i) => (o += `<text x="330" y="${96 + i * 24}" font-size="14">${l}</text>`));
+  o += `<rect class="box" x="310" y="236" width="200" height="160" rx="18" style="fill:var(--butter)"/><text class="t-display" x="330" y="268" font-size="18">Panel</text>`;
+  ["Resumen y reportes", "Animales y solicitudes", "Revisión · nuevo", "Organizaciones · nuevo"].forEach((l, i) => (o += `<text x="330" y="${298 + i * 24}" font-size="14">${l}</text>`));
+  o += `<text class="lane-label" x="310" y="22">FRONTEND · NEXT.JS</text>`;
+  o += `<rect class="box" x="600" y="34" width="200" height="362" rx="18"/><text class="t-display" x="620" y="66" font-size="18">API · NestJS</text><text class="lane-label" x="600" y="22">BACKEND</text>`;
+  mods.forEach(([m, st], i) => {
+    const y = 96 + i * 29;
+    o += `<rect x="620" y="${y - 12}" width="16" height="16" rx="8" fill="${tagFill[st]}" stroke="var(--ink)" stroke-width="2" ${st === "no" ? 'stroke-dasharray="3 2"' : ""}/><text class="t-mono" x="646" y="${y + 1}" font-size="13">${m}</text>`;
+  });
+  o += `<text class="lane-label" x="870" y="22">DATOS Y SERVICIOS</text>`;
+  o += `<rect class="box" x="870" y="34" width="190" height="142" rx="18"/><text class="t-display" x="890" y="70" font-size="18">PostgreSQL</text><text x="890" y="96" font-size="13" fill="var(--cocoa)">animales, solicitudes,</text><text x="890" y="114" font-size="13" fill="var(--cocoa)">notas, historial, usuarios</text><text x="890" y="140" font-size="13" fill="var(--cocoa)">+ organizaciones y</text><text x="890" y="158" font-size="13" fill="var(--cocoa)">publicaciones (nuevo)</text>`;
+  o += `<rect class="box plan" x="870" y="206" width="190" height="88" rx="18"/><text class="t-display" x="890" y="242" font-size="18">Fotos</text><text x="890" y="266" font-size="13" fill="var(--cocoa)">almacenamiento · falta</text>`;
+  o += `<rect class="box plan" x="870" y="316" width="190" height="80" rx="18"/><text class="t-display" x="890" y="350" font-size="18">Correo</text><text x="890" y="374" font-size="13" fill="var(--cocoa)">avisos · falta</text>`;
+  o += `<g id="ov-dots"></g></svg>`;
+  ov.innerHTML = o;
+
+  if (!reduce) {
+    const layer = ov.querySelector("#ov-dots");
+    const dots = links.map(([, plan], i) => {
+      const p = ov.querySelector(`#ov-${i}`);
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", plan ? "5" : "6");
+      c.setAttribute("class", `packet ${plan ? "s-paper" : "s-butter"}`);
+      layer.appendChild(c);
+      return { p, c, len: p.getTotalLength(), off: (i * 0.37) % 1, speed: plan ? 0.00022 : 0.00034 };
+    });
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(ov);
+    (function loop(now) {
+      if (visible) dots.forEach((d) => {
+        const t = (now * d.speed + d.off) % 1;
+        const pt = d.p.getPointAtLength(d.len * t);
+        d.c.setAttribute("cx", pt.x); d.c.setAttribute("cy", pt.y);
+      });
+      requestAnimationFrame(loop);
+    })(performance.now());
+  }
+})();
+</script>

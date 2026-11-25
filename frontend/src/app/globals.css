@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grandstander), var(--font-figtree), ui-sans-serif, sans-serif;
+
+  --color-paper: var(--brand-paper);
+  --color-card: var(--brand-card);
+  --color-ink: var(--brand-ink);
+  --color-cocoa: var(--brand-cocoa);
+  --color-butter: var(--brand-butter);
+  --color-sky: var(--brand-sky);
+
+  --color-success: var(--state-success);
+  --color-warning: var(--state-warning);
+  --color-danger: var(--state-danger);
+  --color-info: var(--state-info);
+
+  --radius-card: var(--radius-lg);
+  --shadow-stuck: var(--shadow-stuck);
+  --shadow-peel: var(--shadow-peel);
+  --ease-expo: var(--ease-out-expo);
+}
+
+html {
+  scrollbar-color: var(--brand-ink) var(--brand-paper);
+  accent-color: var(--brand-ink);
+}
+
+body {
+  background: var(--brand-paper);
+  color: var(--brand-ink);
+  font-family: var(--font-sans);
+  caret-color: var(--brand-ink);
+  /* Los cromos entran girados: que nunca generen desplazamiento lateral. `clip` no rompe el encabezado fijo. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--brand-butter);
+  color: var(--brand-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Números del álbum: alineados en tablas y contadores */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Movimiento: pegar, despegar, sellar ----------
+   El contenido es visible por defecto: las entradas solo mueven, nunca ocultan. */
+@media (prefers-reduced-motion: no-preference) {
+  /* El cromo se pega en su casilla: llega levemente girado y grande, y asienta. */
+  .cromo-stick {
+    animation: cromo-stick 760ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  }
+
+  /* El sello cae sobre el cromo después de que este se pega. */
+  .cromo-stamp {
+    animation: cromo-stamp 520ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 620ms);
+  }
+
+  /* Mascota: saluda unas pocas veces cuando ya se pegaron los cromos y se queda quieta;
+     vuelve a moverse mientras el cursor está encima. No compite con la acción principal. */
+  .mascot-blink,
+  .mascot-tail-dog,
+  .mascot-tail-cat,
+  .mascot-ear,
+  .mascot-heart {
+    transform-box: fill-box;
+    animation-delay: 1.1s;
+    animation-iteration-count: 2;
+    animation-timing-function: ease-in-out;
+  }
+  .mascot-blink {
+    transform-origin: center;
+    animation-name: mascot-blink;
+    animation-duration: 2.6s;
+  }
+  .mascot-blink-late {
+    animation-delay: 1.6s;
+  }
+  .mascot-tail-dog {
+    transform-origin: 0% 100%;
+    animation-name: tail-dog;
+    animation-duration: 0.8s;
+    animation-iteration-count: 3;
+  }
+  .mascot-tail-cat {
+    transform-origin: 10% 100%;
+    animation-name: tail-cat;
+    animation-duration: 1.7s;
+  }
+  .mascot-ear {
+    transform-origin: 50% 100%;
+    animation-name: ear-twitch;
+    animation-duration: 3s;
+    animation-iteration-count: 1;
+  }
+  .mascot-heart {
+    transform-origin: center;
+    animation-name: heart-float;
+    animation-duration: 1.6s;
+  }
+  .mascot:hover :is(.mascot-blink, .mascot-tail-dog, .mascot-tail-cat, .mascot-ear, .mascot-heart) {
+    animation-iteration-count: infinite;
+  }
+  .mascot:hover .mascot-tail-dog {
+    animation-duration: 0.45s;
+  }
+}
+
+/* Menú móvil: el panel cae desde el botón y el fondo se oscurece. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel {
+    transform-origin: top right;
+    animation: menu-abre 260ms var(--ease-out-expo) both;
+  }
+  .menu-fondo {
+    animation: menu-fondo 200ms ease-out both;
+  }
+}
+@keyframes menu-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+@keyframes menu-fondo {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cromo-stick {
+  from {
+    transform: translateY(14px) rotate(-3deg) scale(1.05);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cromo-stamp {
+  from {
+    transform: rotate(-14deg) scale(1.6);
+    filter: blur(2px);
+  }
+  to {
+    transform: rotate(-11deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes tail-dog {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes tail-cat {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes ear-twitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0);
+  }
+  91% {
+    transform: rotate(-12deg);
+  }
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes heart-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

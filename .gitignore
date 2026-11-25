@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Compilados
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Base de datos local y respaldos
+database/backups/*.sql
+database/backups/*.dump
+pgdata/
+
+# Subidas locales
+uploads/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,170 @@
+/* ---------- Gato asomado con la galletita (GatoAsomado.tsx) ---------- */
+.gato-capa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* El gato se asoma desde el borde inferior: abajo al centro en móvil, a la derecha en pantallas anchas. */
+.gato-asomado {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 15rem;
+  height: auto;
+  translate: -50% 0;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) {
+  .gato-asomado {
+    width: 18rem;
+  }
+}
+/* Solo a la derecha cuando sobra espacio junto al texto; el ancho crece con la pantalla. */
+@media (min-width: 1024px) {
+  .gato-asomado {
+    left: auto;
+    right: 6%;
+    width: clamp(18rem, 30vw, 25rem);
+    translate: none;
+  }
+}
+.gato-asomado:focus-visible {
+  filter: drop-shadow(0 0 6px var(--brand-butter));
+}
+
+.gato-cabeza {
+  transform-origin: 200px 320px;
+}
+.gato-oreja-i {
+  transform-origin: 120px 150px;
+}
+.gato-oreja-d {
+  transform-origin: 280px 150px;
+}
+.gato-ojos {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Boca: cerrada por defecto; abierta al relamerse y al comer. Ojos felices al comer. */
+.gato-boca-abierta,
+.gato-ojos-felices {
+  opacity: 0;
+}
+[data-boca="lame"] .gato-boca-abierta,
+[data-boca="come"] .gato-boca-abierta,
+[data-boca="come"] .gato-ojos-felices {
+  opacity: 1;
+}
+[data-boca="come"] .gato-ojos {
+  opacity: 0;
+}
+
+.gato-pez {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  will-change: transform;
+  filter: drop-shadow(0 3px 2px rgb(83 1 0 / 0.25));
+}
+.gato-pez > svg {
+  transition:
+    opacity 260ms ease-in,
+    scale 260ms ease-in;
+}
+.gato-pez[data-oculto] > svg {
+  opacity: 0;
+  scale: 0.3;
+}
+@media (min-width: 1024px) {
+  .gato-pez {
+    width: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gato-cabeza {
+    transition: transform 400ms var(--ease-out-expo);
+  }
+  .gato-ojos {
+    animation: gato-parpadeo 5s linear infinite;
+  }
+  .gato-oreja-i {
+    animation: gato-oreja-i 6s ease-in-out infinite;
+  }
+  .gato-oreja-d {
+    animation: gato-oreja-d 6s ease-in-out -2.5s infinite;
+  }
+  [data-boca="lame"] .gato-lengua {
+    animation: gato-lame 0.7s ease-in-out infinite;
+  }
+  [data-boca="come"] .gato-cabeza {
+    animation: gato-nam 0.5s ease-in-out 2;
+  }
+  .gato-pez > svg {
+    animation: gato-pez-nada 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes gato-parpadeo {
+  0%,
+  94%,
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes gato-oreja-i {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(-10deg);
+  }
+  92% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes gato-oreja-d {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(10deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes gato-lame {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes gato-nam {
+  50% {
+    transform: translateY(6px) scale(1.02, 0.98);
+  }
+}
+@keyframes gato-pez-nada {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}

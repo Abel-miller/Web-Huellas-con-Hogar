@@ -1,0 +1,30 @@
+/* Tokens de Huellas con Hogar · mundo "Álbum de cromos".
+   Paleta fijada por la referencia de branding del usuario. Tintas planas: sin degradados.
+   Los componentes usan las clases de Tailwind mapeadas en app/globals.css. */
+:root {
+  /* Tintas de marca */
+  --brand-paper: #f5f2ec; /* papel del álbum */
+  --brand-card: #ffffff; /* borde troquelado del cromo */
+  --brand-ink: #530100; /* granate: texto, contornos, portada */
+  --brand-cocoa: #7a3430; /* café rojizo: texto secundario e ilustración */
+  --brand-butter: #fdde86; /* amarillo: solo lo disponible y la acción principal */
+  --brand-sky: #afcffd; /* azul cielo: estructura del álbum (pestañas, franjas) */
+
+  /* Estados (panel y errores) */
+  --state-success: #2e7d32;
+  --state-warning: #8f5e12;
+  --state-danger: #b3261e;
+  --state-info: #2563a8;
+
+  /* Forma */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  /* Profundidad: el cromo pegado y el cromo despegándose */
+  --shadow-stuck: 0 1px 2px rgb(83 1 0 / 0.14), 0 6px 14px -6px rgb(83 1 0 / 0.3);
+  --shadow-peel: 0 3px 6px rgb(83 1 0 / 0.14), 0 22px 34px -12px rgb(83 1 0 / 0.42);
+
+  /* Movimiento */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}

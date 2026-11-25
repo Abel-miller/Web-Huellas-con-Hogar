@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T00:00:00Z",
+  "title": "Design System: Huellas con Hogar",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Granate de tinta", "canonical": "#530100", "tonalRamp": ["#2a0100", "#3d0100", "#530100", "#7a2620", "#9e5550", "#c08a86", "#dcbcb9", "#f1e3e2"] },
+      "butter": { "role": "secondary", "displayName": "Amarillo mantequilla", "canonical": "#fdde86", "tonalRamp": ["#4a3a0c", "#6e5716", "#9a7c25", "#c9a63f", "#ebc85f", "#fdde86", "#feeab4", "#fff6dd"] },
+      "sky": { "role": "tertiary", "displayName": "Azul cielo", "canonical": "#afcffd", "tonalRamp": ["#13294a", "#1f3f6d", "#335d97", "#5582c4", "#83a9e6", "#afcffd", "#d0e2fe", "#ecf3ff"] },
+      "paper": { "role": "neutral", "displayName": "Papel del álbum", "canonical": "#f5f2ec", "tonalRamp": ["#2b2925", "#45423c", "#67635b", "#8d887e", "#b5afa4", "#d8d3c9", "#ebe7df", "#f5f2ec"] },
+      "card": { "role": "neutral", "displayName": "Borde troquelado", "canonical": "#ffffff", "tonalRamp": ["#262626", "#404040", "#5e5e5e", "#808080", "#a3a3a3", "#c7c7c7", "#e6e6e6", "#ffffff"] },
+      "cocoa": { "role": "neutral", "displayName": "Café rojizo", "canonical": "#7a3430", "tonalRamp": ["#2e100e", "#4a1d1a", "#7a3430", "#985450", "#b37d7a", "#cda7a5", "#e4cfce", "#f5eceb"] },
+      "success": { "role": "neutral", "displayName": "Verde aprobado (panel)", "canonical": "#2e7d32" },
+      "warning": { "role": "neutral", "displayName": "Ocre en revisión (panel)", "canonical": "#8f5e12" },
+      "danger": { "role": "neutral", "displayName": "Rojo de peligro", "canonical": "#b3261e" },
+      "info": { "role": "neutral", "displayName": "Azul recibida (panel)", "canonical": "#2563a8" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Titular de portada; 2.5rem en móvil, 3.75rem desde 640px." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de sección y el pasaje humano (hasta 3.75rem)." },
+      "title": { "displayName": "Title", "purpose": "Nombre del animal en el cromo (1.4rem compacto)." },
+      "body": { "displayName": "Body", "purpose": "Texto de lectura en Figtree." },
+      "label": { "displayName": "Label", "purpose": "Botones, pestañas, número Nº, navegación, etiquetas de campo." },
+      "stamp": { "displayName": "Stamp", "purpose": "Solo dentro del sello de goma; mayúsculas." }
+    },
+    "shadows": [
+      { "name": "shadow-stuck", "value": "0 1px 2px rgb(83 1 0 / 0.14), 0 6px 14px -6px rgb(83 1 0 / 0.3)", "purpose": "Pegado: cromo en reposo, botón primario, esquina que se levanta." },
+      { "name": "shadow-peel", "value": "0 3px 6px rgb(83 1 0 / 0.14), 0 22px 34px -12px rgb(83 1 0 / 0.42)", "purpose": "Despegue: cromo en hover/foco, álbum abierto, menú móvil." }
+    ],
+    "motion": [
+      { "name": "ease-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva única del álbum para pegar, despegar, sellar y botones." },
+      { "name": "cromo-stick", "value": "760ms ease-expo, delay i*70ms+120ms; from translateY(14px) rotate(-3deg) scale(1.05)", "purpose": "Pegar: entrada escalonada del cromo; el contenido es visible por defecto." },
+      { "name": "cromo-peel", "value": "500ms ease-expo; translate -6px, rotate -1deg, shadow-stuck a shadow-peel", "purpose": "Despegar: hover y foco del cromo." },
+      { "name": "cromo-stamp", "value": "520ms ease-expo, delay i*70ms+620ms; from rotate(-14deg) scale(1.6) blur(2px)", "purpose": "Sellar: el sello cae después de que su cromo se pega." },
+      { "name": "mascot-greet", "value": "delay 1.1s, 1-3 iteraciones; infinito solo en :hover", "purpose": "La mascota saluda una vez y repite solo bajo el cursor." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce desactiva toda animación y transición", "purpose": "Accesibilidad: el movimiento es opcional." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Amarillo, una acción principal por pantalla; se invierte a granate al pasar.",
+      "html": "<button class=\"ds-btn-primary\">Ver los cromos <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; border: 2px solid #530100; border-radius: 9999px; background: #fdde86; color: #530100; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 1.125rem; padding: 14px 28px; box-shadow: 0 1px 2px rgb(83 1 0 / 0.14), 0 6px 14px -6px rgb(83 1 0 / 0.3); cursor: pointer; transition: background-color 300ms cubic-bezier(0.16,1,0.3,1), color 300ms cubic-bezier(0.16,1,0.3,1), transform 300ms; } .ds-btn-primary:hover { background: #530100; color: #fdde86; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 3px solid #530100; outline-offset: 3px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Contorno granate; se llena de granate al pasar.",
+      "html": "<button class=\"ds-btn-secondary\">Cómo adoptar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; border: 2px solid #530100; border-radius: 9999px; background: transparent; color: #530100; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 1rem; padding: 10px 20px; cursor: pointer; transition: background-color 300ms cubic-bezier(0.16,1,0.3,1), color 300ms; } .ds-btn-secondary:hover { background: #530100; color: #f5f2ec; } .ds-btn-secondary:focus-visible { outline: 3px solid #530100; outline-offset: 3px; }"
+    },
+    {
+      "name": "Botón inverso",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Para fondos granate: contorno y texto crema.",
+      "html": "<div class=\"ds-inverse-wrap\"><button class=\"ds-btn-inverse\">Cómo adoptar</button></div>",
+      "css": ".ds-inverse-wrap { background: #530100; padding: 24px; border-radius: 28px; } .ds-btn-inverse { border: 2px solid #f5f2ec; border-radius: 9999px; background: transparent; color: #f5f2ec; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 1.125rem; padding: 14px 28px; cursor: pointer; transition: background-color 300ms cubic-bezier(0.16,1,0.3,1), color 300ms; } .ds-btn-inverse:hover { background: #f5f2ec; color: #530100; } .ds-btn-inverse:focus-visible { outline: 3px solid #f5f2ec; outline-offset: 3px; }"
+    },
+    {
+      "name": "Cromo",
+      "kind": "card",
+      "refersTo": "cromo",
+      "description": "Retrato troquelado con borde blanco, número Nº y sello; se despega al pasar el cursor.",
+      "html": "<article class=\"ds-cromo\"><div class=\"ds-cromo-photo\"><span class=\"ds-cromo-num\">Nº 01</span><span class=\"ds-cromo-stamp\">En proceso</span><span class=\"ds-cromo-pending\">Foto pendiente</span></div><div class=\"ds-cromo-body\"><h3 class=\"ds-cromo-name\">Canela</h3><p class=\"ds-cromo-meta\">Perro · 2 años · Mediano</p><p class=\"ds-cromo-foot\"><span>Juguetona</span><span class=\"ds-cromo-cta\">Quiero conocerlo →</span></p></div></article>",
+      "css": ".ds-cromo { width: 280px; background: #ffffff; border-radius: 22px; padding: 10px; box-shadow: 0 1px 2px rgb(83 1 0 / 0.14), 0 6px 14px -6px rgb(83 1 0 / 0.3); transition: transform 500ms cubic-bezier(0.16,1,0.3,1), box-shadow 500ms cubic-bezier(0.16,1,0.3,1); cursor: pointer; } .ds-cromo:hover, .ds-cromo:focus-within { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 3px 6px rgb(83 1 0 / 0.14), 0 22px 34px -12px rgb(83 1 0 / 0.42); } .ds-cromo-photo { position: relative; aspect-ratio: 4/3; border-radius: 14px; background: #afcffd; overflow: hidden; } .ds-cromo-num { position: absolute; top: 10px; left: 10px; border: 2px solid #530100; border-radius: 9999px; background: #fdde86; color: #530100; padding: 2px 10px; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 0.875rem; font-variant-numeric: tabular-nums; } .ds-cromo-stamp { position: absolute; top: 12px; right: 12px; transform: rotate(-11deg); border: 2.5px solid #530100; outline: 1.5px solid #530100; outline-offset: 2.5px; border-radius: 8px; padding: 2px 10px; color: #530100; font-family: Grandstander, Figtree, sans-serif; font-weight: 800; font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; } .ds-cromo-pending { position: absolute; right: 8px; bottom: 8px; border-radius: 9999px; background: rgb(255 255 255 / 0.9); color: #7a3430; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; } .ds-cromo-body { padding: 12px 8px 6px; } .ds-cromo-name { margin: 0; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 1.65rem; line-height: 1.25; color: #530100; } .ds-cromo-meta { margin: 2px 0 12px; color: #7a3430; font-size: 0.95rem; } .ds-cromo-foot { display: flex; justify-content: space-between; gap: 12px; margin: 0; border-top: 2px dashed rgb(83 1 0 / 0.15); padding-top: 8px; font-size: 0.875rem; font-weight: 700; color: #7a3430; } .ds-cromo-cta { color: #530100; }"
+    },
+    {
+      "name": "Sello de goma",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "Estado impreso solo en tinta: doble filete, girado -11°, sin papel de fondo.",
+      "html": "<span class=\"ds-stamp\">En proceso</span>",
+      "css": ".ds-stamp { display: inline-block; transform: rotate(-11deg); border: 2.5px solid #530100; outline: 1.5px solid #530100; outline-offset: 2.5px; border-radius: 8px; padding: 2px 10px; color: #530100; font-family: Grandstander, Figtree, sans-serif; font-weight: 800; font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Insignia de estado",
+      "kind": "chip",
+      "refersTo": "status-available",
+      "description": "Píldora de estado del animal; el amarillo solo para Disponible.",
+      "html": "<span class=\"ds-badge ds-badge-available\">Disponible</span> <span class=\"ds-badge ds-badge-process\">En proceso</span> <span class=\"ds-badge ds-badge-adopted\">Adoptado</span>",
+      "css": ".ds-badge { display: inline-block; border: 2px solid #530100; border-radius: 9999px; padding: 2px 12px; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 0.75rem; color: #530100; } .ds-badge-available { background: #fdde86; } .ds-badge-process { background: #afcffd; } .ds-badge-adopted { background: #7a3430; border-color: #7a3430; color: #f5f2ec; }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Blanco con contorno granate tenue; se afirma a granate pleno con el foco.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Tu nombre</span><input class=\"ds-input\" placeholder=\"Como te llamas\" /></label>",
+      "css": ".ds-field { display: block; width: 300px; } .ds-field-label { font-family: Grandstander, Figtree, sans-serif; font-weight: 700; color: #530100; } .ds-input { display: block; margin-top: 6px; width: 100%; box-sizing: border-box; border: 2px solid rgb(83 1 0 / 0.3); border-radius: 12px; background: #ffffff; color: #530100; padding: 12px 16px; font-family: Figtree, sans-serif; font-size: 1rem; transition: border-color 150ms; } .ds-input::placeholder { color: rgb(122 52 48 / 0.7); } .ds-input:hover { border-color: rgb(83 1 0 / 0.55); } .ds-input:focus { border-color: #530100; outline: none; } .ds-input:focus-visible { outline: 3px solid #530100; outline-offset: 3px; }"
+    },
+    {
+      "name": "Pestañas de especie",
+      "kind": "nav",
+      "refersTo": "species-tab",
+      "description": "Pestañas de carpeta apoyadas sobre la lámina; hover en cielo.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Perros</a><a class=\"ds-tab\" href=\"#\">Gatos</a><a class=\"ds-tab\" href=\"#\">Todos</a></nav><div class=\"ds-lamina\"></div>",
+      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { border: 2px solid #530100; border-bottom: 0; border-radius: 12px 12px 0 0; background: #ffffff; color: #530100; padding: 6px 14px; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; font-size: 0.875rem; text-decoration: none; transition: background-color 150ms; } .ds-tab:hover { background: #afcffd; } .ds-tab:focus-visible { outline: 3px solid #530100; outline-offset: 3px; } .ds-lamina { width: 320px; height: 60px; border: 2px solid #530100; border-radius: 0 16px 16px 16px; background: rgb(175 207 253 / 0.45); }"
+    },
+    {
+      "name": "Navegación de cabecera",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Enlaces en píldora con hover cielo y el botón primario al final.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\">Animales</a><a class=\"ds-nav-link\" href=\"#\">Cómo adoptar</a><a class=\"ds-nav-link\" href=\"#\">Contacto</a><a class=\"ds-nav-cta\" href=\"#\">Ver los cromos</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 4px; background: rgb(245 242 236 / 0.95); padding: 12px 20px; border-bottom: 2px solid rgb(83 1 0 / 0.1); } .ds-nav-link { border-radius: 9999px; padding: 8px 16px; color: #530100; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; text-decoration: none; transition: background-color 150ms; } .ds-nav-link:hover { background: rgb(175 207 253 / 0.6); } .ds-nav-link:focus-visible, .ds-nav-cta:focus-visible { outline: 3px solid #530100; outline-offset: 3px; } .ds-nav-cta { margin-left: 8px; border: 2px solid #530100; border-radius: 9999px; background: #fdde86; color: #530100; padding: 10px 20px; font-family: Grandstander, Figtree, sans-serif; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgb(83 1 0 / 0.14), 0 6px 14px -6px rgb(83 1 0 / 0.3); transition: background-color 300ms, color 300ms; } .ds-nav-cta:hover { background: #530100; color: #fdde86; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El álbum de cromos",
+    "overview": "El catálogo del refugio es el álbum de cromos que toda familia lojana llenó de niña. Cada animal es un cromo numerado («Nº 01») con borde blanco troquelado, pegado en una lámina de papel crema; la portada y la contraportada son de cartón granate; los estados se imprimen con sellos de goma. Adoptar es darle a ese cromo su lugar en casa. El sistema se lee como un objeto impreso y querido, no como una tienda: tintas planas, contornos granate de 2px, rotulación redondeada hecha a mano.\n\nLa densidad es generosa y táctil en el sitio público (cromos grandes, pasajes tranquilos de texto) y más compacta en el panel del refugio, que comparte tintas y tipografía pero cambia el álbum por tablas y filtros. El movimiento tiene tres verbos y solo tres: pegar (el cromo llega girado y asienta), despegar (se levanta al pasar el cursor) y sellar (el sello cae después de que el cromo se pega). La mascota, un perro y un gato juntos, saluda una vez y solo vuelve a moverse bajo el cursor.\n\nLa construcción fue guiada por código: no se entrega ningún ráster. Los retratos de los animales y la mascota son SVG dibujados en las tintas de la marca, a la espera de las fotografías reales del refugio, que se colocarán dentro del mismo marco del cromo.",
+    "keyCharacteristics": [
+      "Cinco tintas fijadas por la referencia de branding del usuario, planas y sin degradados.",
+      "El cromo troquelado (borde blanco, número «Nº», sombra de despegue) como unidad del catálogo.",
+      "Estados impresos como sellos de goma: solo tinta, doble filete, sin papel de fondo.",
+      "Rotulación Grandstander para todo lo que se lee como letrero; Figtree para leer.",
+      "Movimiento pegar / despegar / sellar, completamente apagado con «reducir movimiento»."
+    ],
+    "rules": [
+      { "name": "The Butter Is Earned Rule", "body": "El amarillo aparece solo en lo disponible y en una acción principal por pantalla. Si algo amarillo no se puede adoptar ni pulsar como acción principal, está mal.", "section": "colors" },
+      { "name": "The No Grey Rule", "body": "No hay grises. Lo secundario se escribe en café (cocoa) o en granate con opacidad (`ink/15` a `ink/55` para filetes y bordes de reposo).", "section": "colors" },
+      { "name": "The Flat Ink Rule", "body": "Tintas planas, sin degradados en ninguna superficie, ilustración ni botón.", "section": "colors" },
+      { "name": "The Letrero Rule", "body": "Grandstander rotula, Figtree cuenta. Ningún párrafo en Grandstander; ningún botón en Figtree.", "section": "typography" },
+      { "name": "The Uppercase Is a Stamp Rule", "body": "Las mayúsculas espaciadas existen solo dentro del sello de goma. No se usan para rótulos sobre títulos ni para etiquetas.", "section": "typography" },
+      { "name": "The Tabular Number Rule", "body": "Los números del álbum (Nº del cromo, pasos, contadores, códigos de solicitud) usan cifras tabulares.", "section": "typography" },
+      { "name": "The Only Stickers Lift Rule", "body": "Solo lo que está pegado puede despegarse. La sombra pertenece al cromo, al álbum, al botón primario y al menú móvil que flota sobre la página; cualquier otra superficie se separa con un filete granate.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar solo las cinco tintas de marca más el blanco del cromo en el sitio público; los colores de estado quedan para el panel y los errores.",
+      "Do reservar el amarillo (butter) a lo disponible y a una acción principal por pantalla.",
+      "Do contornear en granate a 2px y escribir lo secundario en café (cocoa), con contraste AA o mejor.",
+      "Do mostrar los estados de un animal como sello de goma (en el cromo) o insignia en píldora (en fichas y panel).",
+      "Do limitar el movimiento a pegar, despegar y sellar con la curva `cubic-bezier(0.16, 1, 0.3, 1)`, y dejar el contenido visible por defecto: las entradas mueven, nunca ocultan.",
+      "Do apagar toda animación bajo `prefers-reduced-motion: reduce`.",
+      "Do etiquetar los cromos de ejemplo y los retratos ilustrados como «Foto pendiente» hasta que el refugio entregue fotos reales."
+    ],
+    "donts": [
+      "Don't usar degradados, grises ni sombras negras.",
+      "Don't usar el amarillo como decoración, fondo de sección o realce de algo que no se puede adoptar.",
+      "Don't dar sombra a superficies que no son cromos, el álbum, el botón primario o el menú móvil.",
+      "Don't usar mayúsculas espaciadas fuera del sello, ni rótulos pequeños sobre los títulos.",
+      "Don't poner el sello sobre la cara del animal ni darle un papel de fondo.",
+      "Don't dejar la mascota en bucle continuo: saluda una vez y solo se mueve bajo el cursor.",
+      "Don't inventar animales, cifras, testimonios ni contactos para llenar una lámina."
+    ]
+  }
+}
