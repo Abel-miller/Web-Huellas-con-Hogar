@@ -1,78 +1,70 @@
 import Link from "next/link";
-import { ExternalLink, LogOut } from "lucide-react";
+import { Suspense } from "react";
+import { ExternalLink } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { DemoNotice } from "@/components/admin/DemoNotice";
+import { LogoutButton } from "@/components/admin/LogoutButton";
+import { getSessionToken } from "@/server/session";
+import { apiFetch } from "@/lib/api/client";
 
-export default function PanelLayout({ children }: LayoutProps<"/admin">) {
+interface MeResponse { user?: { name: string } }
+
+async function SessionBarHeader() {
+  const token = await getSessionToken();
+  const me = token ? await apiFetch<MeResponse>("/auth/me", { token }).catch(() => null) : null;
+  const user = me?.user;
   return (
-    <div className="md:grid md:min-h-screen md:grid-cols-[16.5rem_1fr]">
-      {/* Menú lateral: la portada granate del álbum */}
-      <aside className="relative overflow-hidden bg-ink text-paper md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-between md:px-4 md:py-6">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 400"
-          className="pointer-events-none absolute -bottom-40 -left-28 hidden w-80 text-cocoa md:block"
-        >
-          <path fill="currentColor" d="M90 70c60-40 170-50 230 10s60 170 0 220-170 70-240 20S30 110 90 70z" />
-        </svg>
+    <div className="flex items-center gap-3">
+      <p className="hidden text-sm text-cocoa sm:block">{user ? `Hola, ${user.name}` : "Modo demostración"}</p>
+      {user ? <><div className="hidden md:block"><LogoutButton /></div><div className="md:hidden"><LogoutButton compact /></div></> : null}
+    </div>
+  );
+}
 
-        <div className="relative">
-          <div className="flex items-center justify-between px-4 py-4 md:block md:px-3 md:pt-0">
-            <div>
-              <Logo className="text-[1.45rem] text-butter" />
-              <p className="mt-1 font-display text-xs font-bold tracking-wide text-paper/70">Panel del refugio</p>
-            </div>
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-paper/30 px-3 py-1.5 text-sm font-bold md:hidden"
-            >
-              <LogOut aria-hidden="true" className="size-4" />
-              Salir
-            </Link>
-          </div>
-          <div className="md:mt-7">
-            <div className="md:hidden">
-              <AdminNav orientation="horizontal" />
-            </div>
-            <div className="hidden md:block">
-              <AdminNav orientation="vertical" />
-            </div>
-          </div>
+async function SessionDemoNotice() {
+  const token = await getSessionToken();
+  const me = token ? await apiFetch<MeResponse>("/auth/me", { token }).catch(() => null) : null;
+  if (me?.user) return null;
+  return <div className="mb-6"><DemoNotice /></div>;
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-paper md:flex">
+      <aside className="shrink-0 border-b-2 border-ink bg-ink text-paper md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:flex-col md:border-r-2 md:border-b-0">
+        <div className="px-5 pt-5 pb-4 md:px-6 md:pt-7 md:pb-0">
+          <Link href="/admin" className="inline-block rounded-lg text-paper" aria-label="Panel de Huellas con Hogar">
+            <Logo className="text-[1.55rem]" />
+          </Link>
+          <p className="mt-1 font-display text-sm font-bold text-paper/75">Panel del refugio</p>
         </div>
-
-        <div className="relative hidden md:block">
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-paper/15 bg-paper/5 p-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-paper bg-butter font-display text-sm font-extrabold text-ink">
-              AD
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">Administrador</p>
-              <p className="text-xs text-paper/65">Modo demostración</p>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-col gap-1 px-1">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-paper/80 transition-colors hover:bg-paper/10 hover:text-paper"
-            >
-              <ExternalLink aria-hidden="true" className="size-4" />
-              Ver sitio público
-            </Link>
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-paper/80 transition-colors hover:bg-paper/10 hover:text-paper"
-            >
-              <LogOut aria-hidden="true" className="size-4" />
-              Cerrar sesión
-            </Link>
-          </div>
+        <div className="md:mt-7">
+          <Suspense fallback={<div className="h-12" />}>
+            <div className="md:hidden"><AdminNav orientation="horizontal" /></div>
+            <div className="hidden md:block"><AdminNav orientation="vertical" /></div>
+          </Suspense>
+        </div>
+        <div className="mt-auto hidden px-6 pb-7 md:block">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-paper/80 transition-colors hover:text-paper">
+            <ExternalLink aria-hidden="true" className="size-4" />
+            Ver el sitio público
+          </Link>
         </div>
       </aside>
 
-      <div className="min-w-0">
-        <DemoNotice />
-        <main className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-10">{children}</main>
+      <div className="min-w-0 flex-1">
+        <header className="flex items-center justify-end gap-3 border-b-2 border-ink/15 bg-card px-5 py-3 sm:px-8">
+          <Suspense fallback={<div className="h-5 w-32" />}>
+            <SessionBarHeader />
+          </Suspense>
+        </header>
+        <main className="px-5 py-8 sm:px-8">
+          <Suspense fallback={null}>
+            <SessionDemoNotice />
+          </Suspense>
+          {children}
+        </main>
       </div>
     </div>
   );

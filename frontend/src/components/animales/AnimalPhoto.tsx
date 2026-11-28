@@ -1,3 +1,4 @@
+﻿import Image from "next/image";
 import type { Animal, PhotoTone } from "@/types/animal";
 import { AnimalFace } from "@/components/brand/AnimalFace";
 
@@ -7,11 +8,6 @@ const BUTTER = "#FDDE86";
 const SKY = "#AFCFFD";
 const PAPER = "#F5F2EC";
 
-/**
- * Fondo y colores del retrato según el `tone` que entrega la API. Los nombres de tono
- * son posiciones fijas (la API los calcula por id); aquí se traducen a las tintas del álbum,
- * cuidando que la cara contraste con el fondo.
- */
 const looks: Record<PhotoTone, { bg: string; blob: string; dog: [string, string]; cat: [string, string] }> = {
   olive: { bg: SKY, blob: PAPER, dog: [COCOA, BUTTER], cat: [BUTTER, COCOA] },
   blush: { bg: BUTTER, blob: PAPER, dog: [COCOA, SKY], cat: [PAPER, COCOA] },
@@ -20,21 +16,26 @@ const looks: Record<PhotoTone, { bg: string; blob: string; dog: [string, string]
 };
 
 interface AnimalPhotoProps {
-  animal: Pick<Animal, "species" | "tone" | "name">;
+  animal: Pick<Animal, "species" | "tone" | "name" | "photos">;
   className?: string;
 }
 
-/**
- * Retrato ilustrado del cromo mientras el refugio entrega las fotografías reales.
- * Cuando la API traiga `photos`, reemplazar por <Image /> manteniendo el marco.
- */
 export function AnimalPhoto({ animal, className = "" }: AnimalPhotoProps) {
+  const photo = animal.photos?.[0];
+  if (photo) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image src={photo} alt={`Foto de ${animal.name}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+      </div>
+    );
+  }
+
   const look = looks[animal.tone];
   const [head, patch] = look[animal.species];
   return (
     <div
       role="img"
-      aria-label={`Ilustración de ${animal.name} (foto pendiente)`}
+      aria-label={`Ilustracion de ${animal.name} (foto pendiente)`}
       className={`relative flex items-end justify-center overflow-hidden ${className}`}
       style={{ backgroundColor: look.bg }}
     >
@@ -46,10 +47,7 @@ export function AnimalPhoto({ animal, className = "" }: AnimalPhotoProps) {
         colors={{ head, ears: INK, patch, muzzle: PAPER, ink: INK }}
         className="relative h-[82%] w-auto translate-y-[6%]"
       />
-      <span
-        aria-hidden="true"
-        className="absolute right-2 bottom-2 rounded-full bg-card/90 px-2 py-0.5 text-[0.7rem] font-bold text-cocoa"
-      >
+      <span aria-hidden="true" className="absolute right-2 bottom-2 rounded-full bg-card/90 px-2 py-0.5 text-[0.7rem] font-bold text-cocoa">
         Foto pendiente
       </span>
     </div>

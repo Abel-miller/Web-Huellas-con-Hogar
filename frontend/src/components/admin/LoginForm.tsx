@@ -7,7 +7,7 @@ import { Field, inputClass } from "@/components/ui/Field";
 
 export function LoginForm() {
   const router = useRouter();
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [sending, setSending] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -24,18 +24,33 @@ export function LoginForm() {
     if (next.password) return document.getElementById("password")?.focus();
 
     setSending(true);
-    // TODO(Dev 2): POST /api/auth/login, guardar la sesión (cookie httpOnly) y manejar
-    // credenciales inválidas. Por ahora cualquier dato válido entra en modo demostración.
-    await new Promise((r) => setTimeout(r, 400));
-    router.push("/admin");
+    try {
+      const res = await fetch("/api/sesion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        setErrors({ form: body?.message || "Correo o contraseña incorrectos." });
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setErrors({ form: "No se pudo conectar con el servidor. Intenta otra vez." });
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <p className="rounded-2xl border-2 border-dashed border-ink/30 bg-sky/40 p-3 text-sm font-semibold text-ink">
-        Modo demostración: el acceso aún no está conectado al servidor. Puedes entrar con cualquier correo y
-        contraseña.
-      </p>
+      {errors.form && (
+        <p role="alert" className="rounded-2xl border-2 border-danger/40 bg-danger/10 p-3 text-sm font-semibold text-danger">
+          {errors.form}
+        </p>
+      )}
       <Field id="email" label="Correo" error={errors.email}>
         <input
           id="email"

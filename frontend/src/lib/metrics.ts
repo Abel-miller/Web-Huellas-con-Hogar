@@ -22,15 +22,24 @@ export function isOverdue(r: AdoptionRequest, now: Date): boolean {
   return !r.firstResponseAt && businessDaysBetween(new Date(r.createdAt), now) > SLA_BUSINESS_DAYS;
 }
 
+export interface ReportGoals {
+  profiles: number;
+  responsePct: number;
+}
+
 export interface Metrics {
   vigentes: number;
+  activeProfiles: number;
   totalRequests: number;
   newRequests: number;
   overdue: AdoptionRequest[];
+  overdueRequests: number;
   /** % de solicitudes registradas respondidas en máximo 3 días laborables. */
   respondedInTimePct: number;
   formalized: number;
+  formalizedAdoptions: number;
   byStatus: Record<RequestStatus, number>;
+  goals?: ReportGoals;
 }
 
 /** Indicadores del acta (secciones 2 y 7). */
@@ -51,13 +60,20 @@ export function computeMetrics(requests: AdoptionRequest[], animals: Animal[], n
       businessDaysBetween(new Date(r.createdAt), new Date(r.firstResponseAt)) <= SLA_BUSINESS_DAYS,
   ).length;
 
+  const overdue = requests.filter((r) => isOverdue(r, now));
+  const vigentes = animals.filter((a) => a.status === "available" || a.status === "in_process").length;
+
   return {
-    vigentes: animals.filter((a) => a.status === "available" || a.status === "in_process").length,
+    vigentes,
+    activeProfiles: vigentes,
     totalRequests: requests.length,
     newRequests: byStatus.received,
-    overdue: requests.filter((r) => isOverdue(r, now)),
+    overdue,
+    overdueRequests: overdue.length,
     respondedInTimePct: requests.length ? Math.round((inTime / requests.length) * 100) : 0,
     formalized: byStatus.formalized,
+    formalizedAdoptions: byStatus.formalized,
     byStatus,
+    goals: { profiles: 30, responsePct: 80 },
   };
 }

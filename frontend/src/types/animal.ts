@@ -5,7 +5,7 @@ export type Sex = "male" | "female";
 export type AnimalStatus = "draft" | "available" | "in_process" | "adopted" | "unavailable";
 export type PhotoTone = "olive" | "blush" | "cream" | "brown";
 
-/** Forma que el frontend espera de la API (/api/animals). Alinear con Dev 2. */
+/** Forma que el frontend espera de la API (/api/animals). Alinear con backend. */
 export interface Animal {
   id: string;
   name: string;
@@ -21,4 +21,6 @@ export interface Animal {
   status: AnimalStatus;
   /** Color del marcador de posición mientras no haya fotos reales. */
   tone: PhotoTone;
+  /** URLs ordenadas por posición. Vacío mientras no haya fotos reales. */
+  photos: string[];
 }

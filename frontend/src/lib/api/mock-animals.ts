@@ -1,9 +1,9 @@
-import type { Animal } from "@/types/animal";
+﻿import type { Animal } from "@/types/animal";
 
 // Datos de ejemplo para desarrollar la interfaz. NO son animales reales del refugio.
 export const mockAnimals: Animal[] = [
   {
-    id: "max",
+    id: "11111111-1111-4111-8111-111111111101",
     name: "Max",
     species: "dog",
     breed: "Mestizo",
@@ -17,9 +17,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "available",
     tone: "olive",
+    photos: [],
   },
   {
-    id: "luna",
+    id: "11111111-1111-4111-8111-111111111102",
     name: "Luna",
     species: "cat",
     breed: "Doméstica de pelo corto",
@@ -33,9 +34,10 @@ export const mockAnimals: Animal[] = [
     sterilized: false,
     status: "available",
     tone: "blush",
+    photos: [],
   },
   {
-    id: "rocky",
+    id: "11111111-1111-4111-8111-111111111103",
     name: "Rocky",
     species: "dog",
     breed: "Mestizo",
@@ -49,9 +51,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "in_process",
     tone: "brown",
+    photos: [],
   },
   {
-    id: "mia",
+    id: "11111111-1111-4111-8111-111111111104",
     name: "Mía",
     species: "cat",
     breed: "Doméstica de pelo largo",
@@ -65,9 +68,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "available",
     tone: "cream",
+    photos: [],
   },
   {
-    id: "toby",
+    id: "11111111-1111-4111-8111-111111111105",
     name: "Toby",
     species: "dog",
     breed: "Mestizo",
@@ -81,9 +85,10 @@ export const mockAnimals: Animal[] = [
     sterilized: false,
     status: "available",
     tone: "blush",
+    photos: [],
   },
   {
-    id: "canela",
+    id: "11111111-1111-4111-8111-111111111106",
     name: "Canela",
     species: "dog",
     breed: "Mestiza",
@@ -97,9 +102,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "available",
     tone: "olive",
+    photos: [],
   },
   {
-    id: "simba",
+    id: "11111111-1111-4111-8111-111111111107",
     name: "Simba",
     species: "cat",
     breed: "Doméstico de pelo corto",
@@ -113,9 +119,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "available",
     tone: "brown",
+    photos: [],
   },
   {
-    id: "nina",
+    id: "11111111-1111-4111-8111-111111111108",
     name: "Nina",
     species: "dog",
     breed: "Mestiza",
@@ -129,9 +136,10 @@ export const mockAnimals: Animal[] = [
     sterilized: false,
     status: "available",
     tone: "cream",
+    photos: [],
   },
   {
-    id: "oliver",
+    id: "11111111-1111-4111-8111-111111111109",
     name: "Oliver",
     species: "cat",
     breed: "Doméstico de pelo corto",
@@ -145,9 +153,10 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "available",
     tone: "olive",
+    photos: [],
   },
   {
-    id: "bruno",
+    id: "11111111-1111-4111-8111-111111111110",
     name: "Bruno",
     species: "dog",
     breed: "Mestizo",
@@ -160,9 +169,10 @@ export const mockAnimals: Animal[] = [
     sterilized: false,
     status: "draft",
     tone: "brown",
+    photos: [],
   },
   {
-    id: "pelusa",
+    id: "11111111-1111-4111-8111-111111111111",
     name: "Pelusa",
     species: "cat",
     breed: "Doméstica de pelo largo",
@@ -175,5 +185,6 @@ export const mockAnimals: Animal[] = [
     sterilized: true,
     status: "adopted",
     tone: "blush",
+    photos: [],
   },
 ];

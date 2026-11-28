@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
@@ -27,7 +28,9 @@ export function Header() {
           </ButtonLink>
         </nav>
 
-        <MobileMenu />
+        <Suspense fallback={<div className="h-11 w-11 rounded-full border-2 border-ink/20 lg:hidden" aria-hidden="true" />}>
+          <MobileMenu />
+        </Suspense>
       </div>
     </header>
   );

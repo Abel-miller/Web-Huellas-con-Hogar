@@ -2,20 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { RequestStatus } from "@/types/request";
+import type { RequestStatus, RequestSummary } from "@/types/request";
 import { requestStatusLabel } from "@/lib/labels";
 import { formatDate } from "@/lib/format";
 import { RequestStatusBadge } from "./RequestStatusBadge";
 
-export interface RequestRow {
-  id: string;
-  applicantName: string;
-  animalName: string;
-  createdAt: string;
-  status: RequestStatus;
-  overdue: boolean;
-  waitingDays: number;
-}
+export type RequestRow = RequestSummary;
 
 export function RequestsTable({ rows }: { rows: RequestRow[] }) {
   const [status, setStatus] = useState<RequestStatus | null>(null);
@@ -104,7 +96,7 @@ export function RequestsTable({ rows }: { rows: RequestRow[] }) {
                     {formatDate(r.createdAt)}
                     {r.overdue && (
                       <span className="ml-2 rounded-full border-2 border-danger bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger">
-                        {r.waitingDays} días sin respuesta
+                        {r.waitingBusinessDays} días sin respuesta
                       </span>
                     )}
                   </td>

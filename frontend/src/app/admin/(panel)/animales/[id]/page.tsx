@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getAllAnimals, getAnyAnimal } from "@/lib/api/animals";
+import { getAnyAnimal } from "@/lib/api/animals";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AnimalForm } from "@/components/admin/AnimalForm";
 
-export async function generateStaticParams() {
-  const animals = await getAllAnimals();
-  return animals.map((a) => ({ id: a.id }));
-}
+import { connection } from "next/server";
 
 export async function generateMetadata(props: PageProps<"/admin/animales/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -17,7 +15,8 @@ export async function generateMetadata(props: PageProps<"/admin/animales/[id]">)
   return { title: animal ? `Editar ${animal.name}` : "Animal no encontrado" };
 }
 
-export default async function EditAnimalPage(props: PageProps<"/admin/animales/[id]">) {
+async function EditAnimalPageContent(props: PageProps<"/admin/animales/[id]">) {
+  await connection();
   const { id } = await props.params;
   const animal = await getAnyAnimal(id);
   if (!animal) notFound();
@@ -35,3 +34,6 @@ export default async function EditAnimalPage(props: PageProps<"/admin/animales/[
     </>
   );
 }
+
+
+export default function EditAnimalPage(props: PageProps<"/admin/animales/[id]">) { return <Suspense fallback={<div className="py-10 text-cocoa">Cargando...</div>}><EditAnimalPageContent {...props} /></Suspense>; }

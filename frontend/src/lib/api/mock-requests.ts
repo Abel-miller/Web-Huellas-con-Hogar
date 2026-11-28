@@ -1,9 +1,5 @@
-import type { AdoptionRequest } from "@/types/request";
+﻿import type { AdoptionRequest } from "@/types/request";
 
-/**
- * "Hoy" fijo para los datos de ejemplo, así las alertas de "sin responder" son
- * reproducibles. Con la API real se usa la fecha del servidor.
- */
 export const MOCK_NOW = new Date("2027-02-24T10:00:00-05:00");
 
 const base = {
@@ -13,13 +9,13 @@ const base = {
   message: "",
 };
 
-// Datos de ejemplo. NO son personas reales.
 export const mockRequests: AdoptionRequest[] = [
   {
     ...base,
-    id: "r1",
+    id: "11111111-1111-4111-8111-111111111111",
     trackingCode: "HCH-A1B2C3",
-    animalId: "max",
+    animalId: "11111111-1111-4111-8111-111111111101",
+    animalName: "Max",
     applicantName: "Ana Torres",
     phone: "0990000001",
     email: "ana.torres@example.com",
@@ -35,9 +31,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r2",
+    id: "22222222-2222-4222-8222-222222222222",
     trackingCode: "HCH-D4E5F6",
-    animalId: "luna",
+    animalId: "11111111-1111-4111-8111-111111111102",
+    animalName: "Luna",
     applicantName: "Luis Paredes",
     phone: "0990000002",
     email: "luis.paredes@example.com",
@@ -50,9 +47,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r3",
-    trackingCode: "HCH-G7H8I9",
-    animalId: "rocky",
+    id: "33333333-3333-4333-8333-333333333333",
+    trackingCode: "HCH-G7H8J9",
+    animalId: "11111111-1111-4111-8111-111111111103",
+    animalName: "Rocky",
     applicantName: "María León",
     phone: "0990000003",
     email: "maria.leon@example.com",
@@ -78,9 +76,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r4",
-    trackingCode: "HCH-J1K2L3",
-    animalId: "mia",
+    id: "44444444-4444-4444-8444-444444444444",
+    trackingCode: "HCH-J1K2M3",
+    animalId: "11111111-1111-4111-8111-111111111104",
+    animalName: "Mía",
     applicantName: "Pedro Salazar",
     phone: "0990000004",
     email: "pedro.salazar@example.com",
@@ -97,9 +96,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r5",
-    trackingCode: "HCH-M4N5O6",
-    animalId: "pelusa",
+    id: "55555555-5555-4555-8555-555555555555",
+    trackingCode: "HCH-M4N5P6",
+    animalId: "11111111-1111-4111-8111-111111111111",
+    animalName: "Pelusa",
     applicantName: "Sofía Mejía",
     phone: "0990000005",
     email: "sofia.mejia@example.com",
@@ -117,9 +117,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r6",
+    id: "66666666-6666-4666-8666-666666666666",
     trackingCode: "HCH-P7Q8R9",
-    animalId: "toby",
+    animalId: "11111111-1111-4111-8111-111111111105",
+    animalName: "Toby",
     applicantName: "Diego Cárdenas",
     phone: "0990000006",
     email: "diego.cardenas@example.com",
@@ -142,9 +143,10 @@ export const mockRequests: AdoptionRequest[] = [
   },
   {
     ...base,
-    id: "r7",
+    id: "77777777-7777-4777-8777-777777777777",
     trackingCode: "HCH-S1T2U3",
-    animalId: "simba",
+    animalId: "11111111-1111-4111-8111-111111111107",
+    animalName: "Simba",
     applicantName: "Valeria Ortiz",
     phone: "0990000007",
     email: "valeria.ortiz@example.com",
