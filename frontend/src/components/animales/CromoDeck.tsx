@@ -261,7 +261,7 @@ function DeckCard({ animal, number, muted = false }: { animal: Animal; number: n
         <h3 className="font-display text-3xl leading-none font-extrabold text-ink">{animal.name}</h3>
         {/* Todas las filas tienen alto fijo: así cada cromo mide lo mismo y la página no salta al cambiar */}
         <p className="mt-1.5 truncate text-cocoa">
-          {speciesLabel[animal.species]} · {sexLabel(animal.sex, animal.species)} · {ageLabel(animal.ageMonths)} ·{" "}
+          {speciesLabel[animal.species]} · {sexLabel(animal.sex)} · {ageLabel(animal.ageMonths)} ·{" "}
           {sizeLabel[animal.size]}
         </p>
         <ul className="mt-3 flex h-[1.65rem] flex-nowrap gap-1.5 overflow-hidden">

@@ -11,10 +11,7 @@ import { Stamp } from "@/components/ui/Stamp";
 import { ButtonLink } from "@/components/ui/Button";
 import { SampleNotice } from "@/components/ui/SampleNotice";
 
-export async function generateStaticParams() {
-  const animals = await getAnimals();
-  return animals.map((a) => ({ id: a.id }));
-}
+import { connection } from "next/server";
 
 export async function generateMetadata(props: PageProps<"/animales/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -57,6 +54,7 @@ export default function AnimalPage(props: PageProps<"/animales/[id]">) {
 }
 
 async function AnimalDetail({ params }: { params: PageProps<"/animales/[id]">["params"] }) {
+  await connection();
   const { id } = await params;
   const [animal, all] = await Promise.all([getAnimal(id), getAnimals()]);
   if (!animal) notFound();
@@ -103,7 +101,7 @@ async function AnimalDetail({ params }: { params: PageProps<"/animales/[id]">["p
             {[
               ["Especie", speciesLabel[animal.species]],
               ["Raza", animal.breed],
-              ["Sexo", sexLabel(animal.sex, animal.species)],
+              ["Sexo", sexLabel(animal.sex)],
               ["Edad", ageLabel(animal.ageMonths)],
               ["Tamaño", sizeLabel[animal.size]],
             ].map(([k, v]) => (

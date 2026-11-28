@@ -34,8 +34,7 @@ export const requestTransitions: Record<RequestStatus, RequestStatus[]> = {
   formalized: [],
 };
 
-export function sexLabel(sex: Sex, species: Species): string {
-  if (species === "dog") return sex === "male" ? "Macho" : "Hembra";
+export function sexLabel(sex: Sex): string {
   return sex === "male" ? "Macho" : "Hembra";
 }
 

@@ -1,3 +1,5 @@
+﻿import { apiFetch, shouldUseMocks } from "./client";
+
 export interface AdoptionRequestInput {
   animalId: string;
   applicantName: string;
@@ -14,13 +16,15 @@ export interface AdoptionRequestResult {
   trackingCode: string;
 }
 
-// TODO(Dev 1 + Dev 2): reemplazar por POST `${NEXT_PUBLIC_API_URL}/adoption-requests`.
-// Por ahora simula la respuesta para poder completar el flujo de la interfaz.
-export async function submitAdoptionRequest(
-  input: AdoptionRequestInput,
-): Promise<AdoptionRequestResult> {
-  void input;
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return { trackingCode: `HCH-${code}` };
+export async function submitAdoptionRequest(input: AdoptionRequestInput): Promise<AdoptionRequestResult> {
+  if (shouldUseMocks()) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return { trackingCode: "HCH-DEMO01" };
+  }
+  return apiFetch<AdoptionRequestResult>("/adoption-requests", {
+    method: "POST",
+    body: JSON.stringify(input),
+    cache: "no-store",
+  });
 }
+

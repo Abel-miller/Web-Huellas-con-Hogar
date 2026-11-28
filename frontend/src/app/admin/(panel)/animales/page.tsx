@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getAllAnimals } from "@/lib/api/animals";
@@ -9,7 +11,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 
 export const metadata: Metadata = { title: "Animales" };
 
-export default async function AdminAnimalsPage() {
+async function AdminAnimalsPageContent() {
+  await connection();
   const animals = await getAllAnimals();
 
   return (
@@ -63,3 +66,6 @@ export default async function AdminAnimalsPage() {
     </>
   );
 }
+
+
+export default function AdminAnimalsPage(props: any) { return <Suspense fallback={<div className="py-10 text-cocoa">Cargando...</div>}><AdminAnimalsPageContent {...props} /></Suspense>; }
