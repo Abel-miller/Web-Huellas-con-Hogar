@@ -25,7 +25,7 @@ async function SolicitudDetalleContent({ params }: Props) {
         title={request.applicantName}
         subtitle={`Solicitud para ${request.animalName ?? "—"} · Código ${request.trackingCode}`}
       />
-      <RequestDetail request={request} animalName={request.animalName ?? "—"} animalId={request.animalId} overdueDays={null} />
+      <RequestDetail request={request} animalName={request.animalName ?? "—"} animalId={request.animalId} />
     </>
   );
 }

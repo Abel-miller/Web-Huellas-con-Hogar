@@ -1,4 +1,4 @@
-﻿import { apiFetch, shouldUseMocks } from "./client";
+import { apiFetch } from "./client";
 
 export interface AdoptionRequestInput {
   animalId: string;
@@ -17,14 +17,9 @@ export interface AdoptionRequestResult {
 }
 
 export async function submitAdoptionRequest(input: AdoptionRequestInput): Promise<AdoptionRequestResult> {
-  if (shouldUseMocks()) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return { trackingCode: "HCH-DEMO01" };
-  }
   return apiFetch<AdoptionRequestResult>("/adoption-requests", {
     method: "POST",
     body: JSON.stringify(input),
     cache: "no-store",
   });
 }
-

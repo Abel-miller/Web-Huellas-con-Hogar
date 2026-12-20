@@ -1,32 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ExternalLink } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { DemoNotice } from "@/components/admin/DemoNotice";
 import { LogoutButton } from "@/components/admin/LogoutButton";
-import { getSessionToken } from "@/server/session";
-import { apiFetch } from "@/lib/api/client";
-
-interface MeResponse { user?: { name: string } }
+import { getCurrentUser } from "@/lib/api/auth";
 
 async function SessionBarHeader() {
-  const token = await getSessionToken();
-  const me = token ? await apiFetch<MeResponse>("/auth/me", { token }).catch(() => null) : null;
-  const user = me?.user;
+  await connection();
+  const user = await getCurrentUser();
   return (
     <div className="flex items-center gap-3">
-      <p className="hidden text-sm text-cocoa sm:block">{user ? `Hola, ${user.name}` : "Modo demostración"}</p>
-      {user ? <><div className="hidden md:block"><LogoutButton /></div><div className="md:hidden"><LogoutButton compact /></div></> : null}
+      <p className="hidden text-sm font-semibold text-cocoa sm:block">Hola, {user.name}</p>
+      <div className="hidden md:block">
+        <LogoutButton />
+      </div>
+      <div className="md:hidden">
+        <LogoutButton compact />
+      </div>
     </div>
   );
-}
-
-async function SessionDemoNotice() {
-  const token = await getSessionToken();
-  const me = token ? await apiFetch<MeResponse>("/auth/me", { token }).catch(() => null) : null;
-  if (me?.user) return null;
-  return <div className="mb-6"><DemoNotice /></div>;
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -41,12 +35,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <div className="md:mt-7">
           <Suspense fallback={<div className="h-12" />}>
-            <div className="md:hidden"><AdminNav orientation="horizontal" /></div>
-            <div className="hidden md:block"><AdminNav orientation="vertical" /></div>
+            <div className="md:hidden">
+              <AdminNav orientation="horizontal" />
+            </div>
+            <div className="hidden md:block">
+              <AdminNav orientation="vertical" />
+            </div>
           </Suspense>
         </div>
         <div className="mt-auto hidden px-6 pb-7 md:block">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-paper/80 transition-colors hover:text-paper">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-bold text-paper/80 transition-colors hover:text-paper"
+          >
             <ExternalLink aria-hidden="true" className="size-4" />
             Ver el sitio público
           </Link>
@@ -59,12 +60,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SessionBarHeader />
           </Suspense>
         </header>
-        <main className="px-5 py-8 sm:px-8">
-          <Suspense fallback={null}>
-            <SessionDemoNotice />
-          </Suspense>
-          {children}
-        </main>
+        <main className="px-5 py-8 sm:px-8">{children}</main>
       </div>
     </div>
   );

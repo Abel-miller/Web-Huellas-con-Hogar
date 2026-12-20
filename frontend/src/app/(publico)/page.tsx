@@ -1,18 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { getAnimals } from "@/lib/api/animals";
 import { CromoDeck } from "@/components/animales/CromoDeck";
 import { AdoptionSteps } from "@/components/animales/AdoptionSteps";
 import { MascotaViva } from "@/components/brand/MascotaViva";
 import { ButtonLink } from "@/components/ui/Button";
-import { SampleNotice } from "@/components/ui/SampleNotice";
 
-export default async function HomePage() {
+async function LaminaCromos() {
   const animals = await getAnimals();
   // El número del cromo es su lugar en el álbum completo; la pila muestra solo los disponibles.
   const numbers = Object.fromEntries(animals.map((a, i) => [a.id, i + 1]));
   const lamina = animals.filter((a) => a.status === "available");
+  return <CromoDeck animals={lamina} numbers={numbers} showTabs />;
+}
 
+export default function HomePage() {
   return (
     <>
       {/* El álbum abierto: portada a la izquierda, Lámina 1 a la derecha, un solo lomo. */}
@@ -53,10 +56,11 @@ export default async function HomePage() {
               Lámina 1 <span className="whitespace-nowrap text-cocoa">· Buscan hogar</span>
             </h2>
             <div className="mt-4">
-              <CromoDeck animals={lamina} numbers={numbers} showTabs />
+              <Suspense fallback={<p className="py-10 text-cocoa">Abriendo la lámina…</p>}>
+                <LaminaCromos />
+              </Suspense>
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <SampleNotice />
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
               <Link href="/animales" className="inline-flex items-center gap-1.5 font-display text-lg font-bold text-ink hover:underline">
                 Ver todo el álbum
                 <ArrowRight aria-hidden="true" className="size-5" />

@@ -12,6 +12,8 @@ export const envSchema = z.object({
   /** Por defecto, la documentación se publica solo fuera de producción. */
   SWAGGER_ENABLED: z.stringbool().optional(),
   SHELTER_NOTIFY_EMAIL: z.string().optional(),
+  STORAGE_DRIVER: z.enum(['local']).default('local'),
+  STORAGE_LOCAL_PATH: z.string().min(1).default('./uploads'),
 });
 
 export type Env = z.infer<typeof envSchema>;

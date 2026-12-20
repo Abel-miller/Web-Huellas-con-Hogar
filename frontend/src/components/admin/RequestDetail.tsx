@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import type { AdoptionRequest, RequestNote, RequestStatus, StatusChange } from "@/types/request";
 import { requestStatusLabel, requestTransitions } from "@/lib/labels";
@@ -14,10 +15,10 @@ interface RequestDetailProps {
   request: AdoptionRequest;
   animalName: string;
   animalId: string;
-  overdueDays: number | null;
 }
 
 export function RequestDetail({ request, animalName, animalId }: RequestDetailProps) {
+  const router = useRouter();
   const [status, setStatus] = useState<RequestStatus>(request.status);
   const [firstResponse, setFirstResponse] = useState(request.firstResponseAt);
   const [history, setHistory] = useState<StatusChange[]>(request.history);
@@ -39,6 +40,11 @@ export function RequestDetail({ request, animalName, animalId }: RequestDetailPr
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: target }),
       });
+      if (res.status === 401) {
+        router.push("/admin/login");
+        router.refresh();
+        return;
+      }
       const body = await res.json().catch(() => null);
       if (!res.ok) {
         setFeedback(body?.message || "No se pudo cambiar el estado.");
@@ -49,6 +55,7 @@ export function RequestDetail({ request, animalName, animalId }: RequestDetailPr
       setHistory(body.history ?? history);
       setTarget("");
       setFeedback("Estado actualizado.");
+      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -71,6 +78,11 @@ export function RequestDetail({ request, animalName, animalId }: RequestDetailPr
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body: bodyText }),
       });
+      if (res.status === 401) {
+        router.push("/admin/login");
+        router.refresh();
+        return;
+      }
       const body = await res.json().catch(() => null);
       if (!res.ok) {
         setNoteError(body?.message || "No se pudo guardar la nota.");
@@ -79,6 +91,7 @@ export function RequestDetail({ request, animalName, animalId }: RequestDetailPr
       setNotes(body.notes ?? notes);
       form.reset();
       setFeedback("Nota guardada.");
+      router.refresh();
     } finally {
       setBusy(false);
     }

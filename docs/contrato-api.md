@@ -29,7 +29,8 @@ Todas las páginas del frontend piden sus datos a funciones de `frontend/src/lib
 | *(falta)* `login(email, password)` | Ingreso | `POST /auth/login` | Ver «Sesión» abajo. Límite: 5 por minuto por IP. |
 | `getAllAnimals()` | Panel · Animales | `GET /admin/animals` | Incluye borradores y adoptados. |
 | `getAnyAnimal(id)` | Panel · Editar animal | `GET /admin/animals/:id` | |
-| *(falta)* crear y editar animal | `AnimalForm` | `POST /admin/animals`, `PATCH /admin/animals/:id` | Hoy el formulario solo valida y muestra «guardado en modo demostración». |
+| *(falta)* crear y editar animal | `AnimalForm` | `POST /admin/animals`, `PATCH /admin/animals/:id` | Conectado en `frontend/src/app/api/admin/animales/**`. |
+| *(implementado)* fotos y videos | `AnimalMediaManager` | `GET /admin/animals/:animalId/media`, `POST /admin/animals/:animalId/media`, `PATCH /admin/animals/:animalId/media/reorder`, `DELETE /admin/animals/:animalId/media/:mediaId` | `multipart/form-data` (campo `file`). Validación por *magic bytes*: JPG/PNG/WebP (10 MiB), MP4/WebM/MOV (50 MiB), máx. 10 archivos y 2 videos por animal. Archivos servidos en `/uploads/*`. |
 | `getRequests()` | Resumen, Solicitudes | `GET /admin/adoption-requests?status=` | **Cambia la forma**, ver diferencia 1. |
 | `getRequest(id)` | Detalle de solicitud | `GET /admin/adoption-requests/:id` | Misma forma que `AdoptionRequest`, más `animalName`. |
 | *(falta)* cambiar estado | `RequestDetail` | `PATCH /admin/adoption-requests/:id/status` | Solo transiciones válidas; el servidor fija `firstResponseAt`. |

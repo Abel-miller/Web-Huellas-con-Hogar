@@ -1,11 +1,22 @@
 export type Species = "dog" | "cat";
 export type Size = "small" | "medium" | "large";
 export type Sex = "male" | "female";
+export type MediaType = "photo" | "video";
 /** `draft` y `unavailable` no se muestran al público; `adopted` tampoco en el catálogo. */
 export type AnimalStatus = "draft" | "available" | "in_process" | "adopted" | "unavailable";
 export type PhotoTone = "olive" | "blush" | "cream" | "brown";
 
-/** Forma que el frontend espera de la API (/api/animals). Alinear con backend. */
+export interface AnimalMedia {
+  id: string;
+  url: string;
+  type: MediaType;
+  mimeType: string;
+  sizeBytes: number;
+  position: number;
+  createdAt?: string;
+}
+
+/** Forma que el frontend espera de la API (/api/animals). */
 export interface Animal {
   id: string;
   name: string;
@@ -21,6 +32,8 @@ export interface Animal {
   status: AnimalStatus;
   /** Color del marcador de posición mientras no haya fotos reales. */
   tone: PhotoTone;
-  /** URLs ordenadas por posición. Vacío mientras no haya fotos reales. */
+  /** URLs de fotos ordenadas por posición. */
   photos: string[];
+  /** Fotos y videos ordenados por posición. */
+  media: AnimalMedia[];
 }

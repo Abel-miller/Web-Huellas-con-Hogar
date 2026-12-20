@@ -1,4 +1,4 @@
-﻿export class ApiError extends Error {
+export class ApiError extends Error {
   statusCode: number;
   error: string;
 
@@ -17,11 +17,7 @@ export function getApiUrl(path: string): string {
   return `${API_URL}${normalized}`;
 }
 
-export function shouldUseMocks(): boolean {
-  return process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
-}
-
-interface ApiFetchOptions extends RequestInit {
+export interface ApiFetchOptions extends RequestInit {
   token?: string | null;
   cache?: RequestCache;
   next?: NextFetchRequestConfig;

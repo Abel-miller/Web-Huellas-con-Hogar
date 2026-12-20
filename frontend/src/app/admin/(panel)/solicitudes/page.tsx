@@ -22,4 +22,10 @@ async function RequestsPageContent() {
   );
 }
 
-export default function RequestsPage(props: any) { return <Suspense fallback={<div className="py-10 text-cocoa">Cargando...</div>}><RequestsPageContent {...props} /></Suspense>; }
+export default function RequestsPage() {
+  return (
+    <Suspense fallback={<div className="py-10 text-cocoa">Cargando solicitudes…</div>}>
+      <RequestsPageContent />
+    </Suspense>
+  );
+}

@@ -3,6 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../../backend/node_modules/.prisma/client"
 }
 
 datasource db {
@@ -49,6 +50,11 @@ enum RequestStatus {
   FORMALIZED
 }
 
+enum MediaType {
+  PHOTO
+  VIDEO
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -89,10 +95,14 @@ model Animal {
 }
 
 model AnimalPhoto {
-  id       String @id @default(uuid())
-  animalId String
-  url      String
-  position Int    @default(0)
+  id        String    @id @default(uuid())
+  animalId  String
+  url       String
+  type      MediaType @default(PHOTO)
+  mimeType  String    @default("image/jpeg")
+  sizeBytes Int       @default(0)
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
 
   animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
 

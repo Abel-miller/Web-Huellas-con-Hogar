@@ -68,4 +68,10 @@ async function AdminAnimalsPageContent() {
 }
 
 
-export default function AdminAnimalsPage(props: any) { return <Suspense fallback={<div className="py-10 text-cocoa">Cargando...</div>}><AdminAnimalsPageContent {...props} /></Suspense>; }
+export default function AdminAnimalsPage() {
+  return (
+    <Suspense fallback={<div className="py-10 text-cocoa">Cargando animales…</div>}>
+      <AdminAnimalsPageContent />
+    </Suspense>
+  );
+}

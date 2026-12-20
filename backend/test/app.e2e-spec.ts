@@ -4,6 +4,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
+import { MEDIA_STORAGE, type MediaStorage } from '../src/modules/photos/media-storage.port.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 const animalRow = {
@@ -52,6 +53,7 @@ const PASSWORD = 'clave-de-prueba-123';
 describe('API (e2e, base de datos simulada)', () => {
   let app: INestApplication;
   let prisma: ReturnType<typeof buildPrismaMock>;
+  let storage: { save: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let adminToken: string;
   let staffToken: string;
 
@@ -60,13 +62,23 @@ describe('API (e2e, base de datos simulada)', () => {
       adoptionRequest: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       requestStatusHistory: { create: vi.fn().mockResolvedValue({}) },
       animal: { updateMany: vi.fn().mockResolvedValue({ count: 1 }), update: vi.fn() },
+      animalPhoto: { delete: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
     };
     return {
       tx,
       $queryRaw: vi.fn().mockResolvedValue([{ '?column?': 1 }]),
-      $transaction: vi.fn((callback: (t: typeof tx) => unknown) => callback(tx)),
+      $transaction: vi.fn((arg: unknown) => {
+        if (typeof arg === 'function') return (arg as (t: typeof tx) => unknown)(tx);
+        return Promise.all(arg as Promise<unknown>[]);
+      }),
       user: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), create: vi.fn() },
       animal: { findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), count: vi.fn() },
+      animalPhoto: {
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn(),
+        create: vi.fn(),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
       adoptionRequest: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
       requestNote: { create: vi.fn() },
     };
@@ -74,9 +86,18 @@ describe('API (e2e, base de datos simulada)', () => {
 
   beforeAll(async () => {
     prisma = buildPrismaMock();
+    storage = {
+      save: vi.fn(async ({ animalId, extension }: { animalId: string; extension: string }) => ({
+        key: `animals/${animalId}/mock.${extension}`,
+        url: `/uploads/animals/${animalId}/mock.${extension}`,
+      })),
+      delete: vi.fn().mockResolvedValue(undefined),
+    };
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
+      .overrideProvider(MEDIA_STORAGE)
+      .useValue(storage satisfies MediaStorage)
       // El costo por defecto del hash (~0.3 s y 128 MiB) alarga las pruebas sin aportar nada.
       .overrideProvider(PasswordHasher)
       .useValue(new PasswordHasher({ logN: 10 }))
@@ -234,6 +255,133 @@ describe('API (e2e, base de datos simulada)', () => {
       prisma.adoptionRequest.findUnique.mockResolvedValueOnce({ id: REQUEST_ID, status: 'RECEIVED', animalId: animalRow.id });
       prisma.tx.adoptionRequest.updateMany.mockResolvedValueOnce({ count: 0 });
       await patch('in_review').expect(409);
+    });
+  });
+
+  describe('medios de animales (panel)', () => {
+    const MEDIA_A = '11111111-1111-4111-8111-111111111111';
+    const MEDIA_B = '22222222-2222-4222-8222-222222222222';
+    const pngBuffer = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+    const mp4Buffer = Buffer.from([0x00, 0x00, 0x00, 0x18, ...Buffer.from('ftypisom'), 0x00, 0x00]);
+
+    it('exige sesión para gestionar medios', async () => {
+      await request(app.getHttpServer()).get(`/api/admin/animals/${animalRow.id}/media`).expect(401);
+      await request(app.getHttpServer())
+        .post(`/api/admin/animals/${animalRow.id}/media`)
+        .attach('file', pngBuffer, { filename: 'foto.png', contentType: 'image/png' })
+        .expect(401);
+    });
+
+    it('sube una foto PNG válida y devuelve 201', async () => {
+      prisma.animal.findUnique.mockResolvedValueOnce({ id: animalRow.id });
+      prisma.animalPhoto.findMany.mockResolvedValueOnce([]);
+      prisma.animalPhoto.create.mockImplementationOnce(({ data }: { data: Record<string, unknown> }) =>
+        Promise.resolve({ id: MEDIA_A, ...data, createdAt: new Date('2027-02-24T10:00:00Z') }),
+      );
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/admin/animals/${animalRow.id}/media`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .attach('file', pngBuffer, { filename: 'foto.png', contentType: 'image/png' })
+        .expect(201);
+
+      expect(res.body).toMatchObject({
+        id: MEDIA_A,
+        type: 'photo',
+        mimeType: 'image/png',
+        position: 0,
+        url: `/uploads/animals/${animalRow.id}/mock.png`,
+      });
+    });
+
+    it('sube un video MP4 válido y devuelve 201', async () => {
+      prisma.animal.findUnique.mockResolvedValueOnce({ id: animalRow.id });
+      prisma.animalPhoto.findMany.mockResolvedValueOnce([]);
+      prisma.animalPhoto.create.mockImplementationOnce(({ data }: { data: Record<string, unknown> }) =>
+        Promise.resolve({ id: MEDIA_B, ...data, createdAt: new Date('2027-02-24T10:05:00Z') }),
+      );
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/admin/animals/${animalRow.id}/media`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .attach('file', mp4Buffer, { filename: 'video.mp4', contentType: 'video/mp4' })
+        .expect(201);
+
+      expect(res.body).toMatchObject({
+        id: MEDIA_B,
+        type: 'video',
+        mimeType: 'video/mp4',
+        position: 0,
+        url: `/uploads/animals/${animalRow.id}/mock.mp4`,
+      });
+    });
+
+    it('rechaza un archivo falsificado (SVG renombrado a JPG) con 400', async () => {
+      prisma.animal.findUnique.mockResolvedValueOnce({ id: animalRow.id });
+      const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+      await request(app.getHttpServer())
+        .post(`/api/admin/animals/${animalRow.id}/media`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .attach('file', svg, { filename: 'trucho.jpg', contentType: 'image/jpeg' })
+        .expect(400);
+    });
+
+    it('rechaza con 409 cuando se supera el cupo de videos por animal', async () => {
+      prisma.animal.findUnique.mockResolvedValueOnce({ id: animalRow.id });
+      prisma.animalPhoto.findMany.mockResolvedValueOnce([
+        { id: MEDIA_A, type: 'VIDEO' },
+        { id: MEDIA_B, type: 'VIDEO' },
+      ]);
+
+      await request(app.getHttpServer())
+        .post(`/api/admin/animals/${animalRow.id}/media`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .attach('file', mp4Buffer, { filename: 'video3.mp4', contentType: 'video/mp4' })
+        .expect(409);
+    });
+
+    it('reordena medios atómicamente y rechaza listas incompletas', async () => {
+      prisma.animal.findUnique.mockResolvedValue({ id: animalRow.id });
+      prisma.animalPhoto.findMany
+        .mockResolvedValueOnce([{ id: MEDIA_A }, { id: MEDIA_B }])
+        .mockResolvedValueOnce([
+          { id: MEDIA_B, url: '/b.mp4', type: 'VIDEO', mimeType: 'video/mp4', sizeBytes: 12, position: 0 },
+          { id: MEDIA_A, url: '/a.png', type: 'PHOTO', mimeType: 'image/png', sizeBytes: 10, position: 1 },
+        ]);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/api/admin/animals/${animalRow.id}/media/reorder`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .send({ mediaIds: [MEDIA_B, MEDIA_A] })
+        .expect(200);
+
+      expect(res.body.map((item: { id: string }) => item.id)).toEqual([MEDIA_B, MEDIA_A]);
+
+      prisma.animalPhoto.findMany.mockResolvedValueOnce([{ id: MEDIA_A }, { id: MEDIA_B }]);
+      await request(app.getHttpServer())
+        .patch(`/api/admin/animals/${animalRow.id}/media/reorder`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .send({ mediaIds: [MEDIA_A] })
+        .expect(400);
+    });
+
+    it('elimina un medio, compacta posiciones y borra del almacenamiento', async () => {
+      prisma.animal.findUnique.mockResolvedValueOnce({ id: animalRow.id });
+      prisma.animalPhoto.findFirst.mockResolvedValueOnce({
+        id: MEDIA_A,
+        animalId: animalRow.id,
+        url: `/uploads/animals/${animalRow.id}/mock.png`,
+      });
+      prisma.tx.animalPhoto.findMany.mockResolvedValueOnce([{ id: MEDIA_B }]);
+
+      await request(app.getHttpServer())
+        .delete(`/api/admin/animals/${animalRow.id}/media/${MEDIA_A}`)
+        .set('Authorization', `Bearer ${staffToken}`)
+        .expect(204);
+
+      expect(prisma.tx.animalPhoto.delete).toHaveBeenCalledWith({ where: { id: MEDIA_A } });
+      expect(storage.delete).toHaveBeenCalledWith(`/uploads/animals/${animalRow.id}/mock.png`);
     });
   });
 });

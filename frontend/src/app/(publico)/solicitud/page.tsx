@@ -9,9 +9,12 @@ export const metadata: Metadata = {
   description: "Completa el cupón para pedir conocer a un animal del refugio.",
 };
 
-export default async function SolicitudPage() {
+async function SolicitudFormLoader() {
   const animals = await getAnimals();
+  return <AdoptionForm animals={animals} />;
+}
 
+export default function SolicitudPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-5 lg:py-14">
       <h1 className="font-display text-5xl leading-none font-extrabold text-ink">Cupón de solicitud</h1>
@@ -32,7 +35,7 @@ export default async function SolicitudPage() {
         </div>
         <div className="p-6 sm:p-8">
           <Suspense fallback={<p className="text-cocoa">Preparando el cupón…</p>}>
-            <AdoptionForm animals={animals} />
+            <SolicitudFormLoader />
           </Suspense>
         </div>
       </div>

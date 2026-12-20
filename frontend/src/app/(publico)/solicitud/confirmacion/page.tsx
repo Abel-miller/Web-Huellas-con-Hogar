@@ -27,7 +27,10 @@ async function Confirmation({ searchParams }: { searchParams: PageProps<"/solici
         </div>
       )}
       <div className="mt-12 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/animales">Ver más cromos</ButtonLink>
+        {code && <ButtonLink href={`/seguimiento?codigo=${encodeURIComponent(code)}`}>Seguir mi solicitud</ButtonLink>}
+        <ButtonLink href="/animales" variant={code ? "secondary" : "primary"}>
+          Ver más cromos
+        </ButtonLink>
         <ButtonLink href="/" variant="secondary">
           Volver al inicio
         </ButtonLink>

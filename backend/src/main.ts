@@ -1,13 +1,14 @@
 import { ConsoleLogger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import type { Env } from './config/env.schema.js';
 import { configureApp } from './configure-app.js';
 
 async function bootstrap() {
   const production = process.env.NODE_ENV === 'production';
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // En producción: JSON por stdout, listo para que la plataforma lo recoja.
     logger: new ConsoleLogger({
       json: production,

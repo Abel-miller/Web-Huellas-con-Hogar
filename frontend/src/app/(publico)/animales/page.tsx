@@ -2,20 +2,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAnimals } from "@/lib/api/animals";
 import { AnimalCatalog } from "@/components/animales/AnimalCatalog";
-import { SampleNotice } from "@/components/ui/SampleNotice";
 
 export const metadata: Metadata = {
   title: "El álbum: animales en adopción",
   description: "Perros y gatos rescatados en Loja que buscan un hogar. Filtra por especie, tamaño y edad.",
 };
 
-export default async function AnimalesPage() {
+async function AnimalesContent() {
   const animals = await getAnimals();
   const available = animals.filter((a) => a.status === "available").length;
   const inProcess = animals.filter((a) => a.status === "in_process").length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-5 lg:py-14">
+    <>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="font-display text-5xl leading-none font-extrabold text-ink sm:text-6xl">El álbum</h1>
@@ -23,7 +22,6 @@ export default async function AnimalesPage() {
             Cada cromo es un perro o un gato del refugio que espera familia. Míralos pegados en la lámina u hojéalos uno
             por uno.
           </p>
-          <SampleNotice className="mt-2" />
         </div>
         {/* El contador del álbum, como la página de control de un álbum de cromos */}
         <ul className="tabular flex flex-wrap gap-2 font-display text-sm font-bold text-ink" aria-label="Resumen del álbum">
@@ -33,10 +31,18 @@ export default async function AnimalesPage() {
         </ul>
       </div>
       <div className="mt-9">
-        <Suspense fallback={<p className="text-cocoa">Abriendo el álbum…</p>}>
-          <AnimalCatalog animals={animals} />
-        </Suspense>
+        <AnimalCatalog animals={animals} />
       </div>
+    </>
+  );
+}
+
+export default function AnimalesPage() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-5 lg:py-14">
+      <Suspense fallback={<p className="text-cocoa">Abriendo el álbum…</p>}>
+        <AnimalesContent />
+      </Suspense>
     </div>
   );
 }

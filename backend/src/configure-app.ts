@@ -1,8 +1,10 @@
 import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import type { Env } from './config/env.schema.js';
+import { resolveStorageRoot, UPLOADS_PUBLIC_PREFIX } from './modules/photos/local-media.storage.js';
 
 /**
  * Configuración compartida entre `main.ts` y las pruebas e2e: la app de pruebas no pasa
@@ -17,13 +19,29 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   // La interfaz de Swagger usa scripts en línea: solo se relaja la CSP cuando está activa.
-  app.use(helmet({ contentSecurityPolicy: swaggerEnabled ? false : undefined }));
+  // CORP cross-origin permite que el frontend en otro puerto cargue fotos y videos servidos en /uploads.
+  app.use(
+    helmet({
+      contentSecurityPolicy: swaggerEnabled ? false : undefined,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.enableCors({
     origin: config
       .get('CORS_ORIGIN', { infer: true })
       .split(',')
       .map((origin) => origin.trim()),
   });
+
+  const uploadsRoot = resolveStorageRoot(config.get('STORAGE_LOCAL_PATH', { infer: true }));
+  if ('useStaticAssets' in app && typeof app.useStaticAssets === 'function') {
+    (app as NestExpressApplication).useStaticAssets(uploadsRoot, {
+      prefix: UPLOADS_PUBLIC_PREFIX,
+      maxAge: '365d',
+      immutable: true,
+    });
+  }
+
   app.enableShutdownHooks();
 
   if (swaggerEnabled) {

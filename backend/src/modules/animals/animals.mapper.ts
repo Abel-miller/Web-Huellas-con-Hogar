@@ -1,4 +1,5 @@
 import type { Animal, AnimalPhoto } from '@prisma/client';
+import { toMediaResponse } from '../photos/photos.mapper.js';
 
 export type AnimalRow = Animal & { photos: AnimalPhoto[] };
 
@@ -11,8 +12,9 @@ function toneFor(id: string): (typeof TONES)[number] {
   return TONES[hash % TONES.length];
 }
 
-/** Forma de la API: igual a `Animal` del frontend, más `photos`. Nunca se devuelve la fila cruda. */
+/** Forma de la API: conserva `photos` (solo fotos) y expone `media` (fotos y videos ordenados). */
 export function toAnimalResponse(a: AnimalRow) {
+  const ordered = [...a.photos].sort((x, y) => x.position - y.position);
   return {
     id: a.id,
     name: a.name,
@@ -27,7 +29,8 @@ export function toAnimalResponse(a: AnimalRow) {
     sterilized: a.sterilized,
     status: a.status.toLowerCase() as 'draft' | 'available' | 'in_process' | 'adopted' | 'unavailable',
     tone: toneFor(a.id),
-    photos: [...a.photos].sort((x, y) => x.position - y.position).map((p) => p.url),
+    photos: ordered.filter((p) => (p.type ?? 'PHOTO') === 'PHOTO').map((p) => p.url),
+    media: ordered.map(toMediaResponse),
   };
 }
 

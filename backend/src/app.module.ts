@@ -10,6 +10,7 @@ import { AdoptionRequestsModule } from './modules/adoption-requests/adoption-req
 import { AnimalsModule } from './modules/animals/animals.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { PhotosModule } from './modules/photos/photos.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -42,6 +43,7 @@ import { UsersModule } from './modules/users/users.module.js';
     UsersModule,
     AuthModule,
     AnimalsModule,
+    PhotosModule,
     AdoptionRequestsModule,
     ReportsModule,
   ],

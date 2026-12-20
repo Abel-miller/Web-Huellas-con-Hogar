@@ -5,11 +5,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, X } from "lucide-react";
 import { getAnimal, getAnimals } from "@/lib/api/animals";
 import { ageLabel, sexLabel, sizeLabel, speciesLabel } from "@/lib/labels";
-import { AnimalPhoto } from "@/components/animales/AnimalPhoto";
+import { AnimalMediaGallery } from "@/components/animales/AnimalMediaGallery";
 import { cromoNumber } from "@/components/animales/AnimalCard";
-import { Stamp } from "@/components/ui/Stamp";
 import { ButtonLink } from "@/components/ui/Button";
-import { SampleNotice } from "@/components/ui/SampleNotice";
 
 import { connection } from "next/server";
 
@@ -69,33 +67,13 @@ async function AnimalDetail({ params }: { params: PageProps<"/animales/[id]">["p
       </Link>
 
       <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1fr_1.05fr]">
-        {/* El cromo, grande */}
-        <div className="cromo-stick mx-auto w-full max-w-xl -rotate-1 rounded-[30px] bg-card p-3.5 shadow-peel">
-          <div className="relative overflow-hidden rounded-[20px]">
-            <AnimalPhoto animal={animal} className="aspect-[4/3.4] w-full" />
-            <span
-              className={`tabular absolute top-4 left-4 rounded-full border-2 border-ink px-3.5 py-1 font-display text-lg font-bold text-ink ${
-                available ? "bg-butter" : "bg-card"
-              }`}
-            >
-              {cromoNumber(number)}
-            </span>
-            {animal.status === "in_process" && (
-              <span className="absolute top-5 right-5">
-                <Stamp className="text-lg" onDark={animal.tone === "brown"}>
-                  En proceso
-                </Stamp>
-              </span>
-            )}
-          </div>
-          <p className="px-2 pt-3 pb-1 text-center font-display text-4xl font-extrabold text-ink">{animal.name}</p>
-        </div>
+        {/* El cromo, grande, con galería de fotos y videos */}
+        <AnimalMediaGallery animal={animal} number={number} />
 
         {/* El reverso del cromo */}
         <div className="rounded-[28px] border-2 border-ink bg-card p-6 sm:p-8">
           <h1 className="font-display text-5xl leading-none font-extrabold text-ink">{animal.name}</h1>
           <p className="mt-2 text-lg text-cocoa">Reverso del cromo {cromoNumber(number)}</p>
-          <SampleNotice className="mt-2" />
 
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y-2 border-dashed border-ink/20 py-5 sm:grid-cols-3">
             {[

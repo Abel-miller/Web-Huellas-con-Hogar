@@ -1,5 +1,6 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import type { Animal, PhotoTone } from "@/types/animal";
+import { resolveMediaUrl } from "@/lib/media";
 import { AnimalFace } from "@/components/brand/AnimalFace";
 
 const INK = "#530100";
@@ -25,7 +26,14 @@ export function AnimalPhoto({ animal, className = "" }: AnimalPhotoProps) {
   if (photo) {
     return (
       <div className={`relative overflow-hidden ${className}`}>
-        <Image src={photo} alt={`Foto de ${animal.name}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+        <Image
+          src={resolveMediaUrl(photo)}
+          alt={`Foto de ${animal.name}`}
+          fill
+          unoptimized
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 33vw"
+        />
       </div>
     );
   }
